@@ -29,7 +29,23 @@ export const businessSchema = z.object({
   hours: z.record(z.enum(["0", "1", "2", "3", "4", "5", "6"]), z.tuple([hhmm, hhmm]).nullable())
     .refine((h) => Object.values(h).every((v) => !v || v[0] < v[1]), "O horário de fechar precisa ser depois do de abrir."),
   bookingDays: z.number().int().min(1).max(90),
+  depositPercent: z.number().int().min(0, "Sinal: de 0 a 100%.").max(100, "Sinal: de 0 a 100%.").default(0),
+  depositHoldMinutes: z.number().int().min(10, "Prazo do sinal: mínimo 10 minutos.").max(2880, "Prazo do sinal: máximo 48 horas.").default(120),
+  pixKeyType: z.enum(["", "cpf", "cnpj", "telefone", "email", "aleatoria"]).default(""),
+  pixKey: text(100).default(""),
+  pixName: text(25).default(""),
+  pixCity: text(15).default(""),
+  policy: text(500).default(""),
+  cancelNoticeHours: z.number().int().min(0).max(168, "Antecedência máxima: 168 horas (7 dias).").default(24),
+  reminderEnabled: z.boolean().default(true),
+  reminderTime: hhmm.default("18:00"),
 });
+
+export const blockSchema = z.object({
+  from: date,
+  to: date,
+  reason: text(60).default(""),
+}).refine((b) => b.from <= b.to, { message: "A data final precisa ser igual ou depois da inicial.", path: ["to"] });
 
 export const serviceSchema = z.object({
   name: text(60).min(1, "Informe o nome do serviço."),

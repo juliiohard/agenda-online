@@ -7,6 +7,24 @@ Sistema de agendamento para pequenos negócios (salão, nail designer, barbearia
 
 O servidor confere cada pedido de agendamento dentro de uma transação, então dois clientes não ficam com o mesmo horário.
 
+### Sinal via Pix
+- Porcentagem configurável (contas novas começam com **15%**), calculada sobre o preço do serviço.
+- Depois de agendar, a cliente vê o valor, o **Pix copia e cola** já com o valor (gerado pelo próprio sistema, padrão do Banco Central, sem intermediário) e um botão para mandar o comprovante no WhatsApp.
+- O horário fica **reservado** pelo prazo escolhido (padrão 2 horas). Sem pagamento, ele é liberado sozinho.
+- No painel, você toca em **Sinal recebido** e o agendamento fica confirmado. Dá para confirmar mesmo depois do prazo, se o horário continuar livre.
+- O sinal só é cobrado depois que a chave Pix estiver cadastrada. Agendamentos lançados por você no painel não cobram sinal.
+
+### Lembrete por WhatsApp na véspera
+- Todo dia, a partir do horário escolhido (padrão **18:00**), a cliente com atendimento confirmado no dia seguinte recebe um lembrete com o link para cancelar.
+- **Automático:** com a WhatsApp Cloud API configurada (veja abaixo), o servidor envia sozinho, uma vez por agendamento, e tenta de novo até 3 vezes se der erro.
+- **Sem configurar nada:** o painel mostra os lembretes de amanhã com um botão **Enviar** que abre o WhatsApp com a mensagem pronta.
+
+### Folgas, feriados e cancelamento
+- Bloqueie um dia ou um período (folga, férias, curso). Os dias somem da página da cliente, e o painel avisa se já havia alguém marcado.
+- Um botão adiciona os **feriados nacionais** dos próximos 12 meses (incluindo Sexta-feira Santa). Feriados estaduais e municipais você bloqueia à mão.
+- **Antecedência mínima para cancelar** (padrão 24 horas): depois disso, a cliente só cancela falando com você. Quem ainda não pagou o sinal pode desistir até o horário.
+- Campo livre de política (por exemplo: "em caso de falta, o sinal não é devolvido"), mostrado antes de agendar.
+
 ## Tecnologias
 
 | Parte | Escolha |
@@ -52,6 +70,17 @@ Opções que funcionam bem:
 - **Fly.io**: `fly launch` detecta o Dockerfile. Crie um volume e monte-o em `/app/data`.
 - **VPS** (Hostinger, DigitalOcean, Contabo): `docker build -t agenda . && docker run -d -p 3000:3000 -v agenda-data:/app/data agenda`, com Nginx ou Caddy na frente para o HTTPS.
 
+### Ligar o lembrete automático (WhatsApp Cloud API)
+
+1. Crie um app em [developers.facebook.com](https://developers.facebook.com) com o produto **WhatsApp** e cadastre um número só para o negócio. Esse número não pode estar em uso no app comum do WhatsApp.
+2. Em **Modelos de mensagem**, crie um modelo da categoria **Utilidade**, idioma Português (BR), chamado `lembrete_agendamento`, com este corpo:
+
+   > Olá, {{1}}! Passando para lembrar do seu horário de {{2}} amanhã, {{3}}, às {{4}}, no {{5}}. Até amanhã!
+
+3. Depois da aprovação, configure `WHATSAPP_TOKEN` (token permanente de um usuário do sistema), `WHATSAPP_PHONE_NUMBER_ID` e `PUBLIC_URL` na hospedagem.
+
+A Meta cobra por mensagem de utilidade enviada (alguns centavos por lembrete). Confira o preço atual na página de preços do WhatsApp Business.
+
 **Backup:** copie o arquivo do banco regularmente (por exemplo `sqlite3 agenda.db ".backup backup.db"`).
 
 ## Estrutura
@@ -64,7 +93,10 @@ src/
   auth.js          senhas e sessões
   security.js      cabeçalhos, proteção CSRF, limite de tentativas
   slots.js         cálculo de horários livres
-  bookings.js      criação e cancelamento (atômicos)
+  bookings.js      criação, cancelamento e sinal (atômicos)
+  pix.js           Pix copia e cola (BR Code)
+  reminders.js     lembretes por WhatsApp
+  holidays.js      feriados nacionais
   schemas.js       validação das entradas
   routes/          auth.js (login), owner.js (painel), public.js (clientes)
 public/
@@ -90,6 +122,11 @@ Rotas do painel exigem login (cookie de sessão). Pedidos que alteram dados prec
 | GET | `/api/bookings?from=&to=` | agendamentos do período |
 | POST | `/api/bookings` | lançamento manual |
 | POST | `/api/bookings/:id/cancel` | cancelar |
+| POST | `/api/bookings/:id/deposit` | marcar sinal como recebido |
+| GET | `/api/reminders` | lembretes de amanhã, com texto pronto |
+| POST | `/api/bookings/:id/reminded` | marcar lembrete enviado à mão |
+| GET, POST, DELETE | `/api/blocks[/:id]` | folgas e feriados |
+| POST | `/api/blocks/holidays` | bloquear feriados nacionais |
 | GET | `/api/availability?serviceId=&date=` | horários livres (painel) |
 | GET | `/api/public/b/:slug` | dados públicos do negócio |
 | GET | `/api/public/b/:slug/availability?serviceId=` | horários livres para o cliente |
@@ -98,8 +135,7 @@ Rotas do painel exigem login (cookie de sessão). Pedidos que alteram dados prec
 
 ## Próximos passos sugeridos
 
-- Lembrete automático por WhatsApp ou e-mail na véspera
-- Vários profissionais, cada um com a própria agenda
-- Sinal ou pagamento antecipado via Pix
-- Bloqueio de dias (folgas e feriados) e antecedência mínima para cancelar
+- Confirmação automática do sinal com um provedor de Pix (Mercado Pago, Asaas, Efí), sem precisar tocar em "Sinal recebido"
+- QR Code do Pix na tela (hoje é só o copia e cola)
+- Remarcar horário em vez de cancelar e agendar de novo
 - Recuperação de senha por e-mail

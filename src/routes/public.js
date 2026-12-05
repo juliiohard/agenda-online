@@ -1,17 +1,18 @@
 import { Router } from "express";
 import { z } from "zod";
-import { BookingError, cancelBooking, createBooking } from "../bookings.js";
+import { BookingError, cancelBooking, createBooking, depositEnabled, paymentInfo } from "../bookings.js";
 import { parse, publicBookingSchema } from "../schemas.js";
-import { businessOut, serviceOut } from "../serialize.js";
+import { serviceOut } from "../serialize.js";
 import { rateLimit } from "../security.js";
-import { availability } from "../slots.js";
-import { addDays, nowIn, toHHMM } from "../time.js";
+import { availability, expirePending } from "../slots.js";
+import { addDays, minutesBetween, nowIn, toHHMM } from "../time.js";
 
 /** Rotas abertas: o cliente agenda sem precisar de conta. */
 export function publicRoutes(db) {
   const r = Router();
   const bookLimit = rateLimit({ windowMs: 60 * 60 * 1000, max: 15, message: "Muitos agendamentos seguidos. Tente mais tarde." });
   const bySlug = db.prepare("SELECT * FROM businesses WHERE slug = ?");
+  const byId = db.prepare("SELECT * FROM businesses WHERE id = ?");
 
   const loadBusiness = (req, res, next) => {
     req.biz = bySlug.get(String(req.params.slug).toLowerCase());
@@ -20,9 +21,15 @@ export function publicRoutes(db) {
   };
 
   r.get("/b/:slug", loadBusiness, (req, res) => {
-    const { slug, name, tagline, phone, timezone, bookingDays } = businessOut(req.biz);
-    const services = db.prepare("SELECT * FROM services WHERE business_id = ? AND active = 1 ORDER BY position, id").all(req.biz.id);
-    res.json({ slug, name, tagline, phone, timezone, bookingDays, today: nowIn(req.biz.timezone).date, services: services.map(serviceOut) });
+    const b = req.biz;
+    const services = db.prepare("SELECT * FROM services WHERE business_id = ? AND active = 1 ORDER BY position, id").all(b.id);
+    res.json({
+      slug: b.slug, name: b.name, tagline: b.tagline, phone: b.phone, timezone: b.timezone,
+      bookingDays: b.booking_days, today: nowIn(b.timezone).date, policy: b.policy, cancelNoticeHours: b.cancel_notice_hours,
+      reminderTime: b.reminder_enabled ? toHHMM(b.reminder_minute) : null,
+      deposit: depositEnabled(b) ? { percent: b.deposit_percent, holdMinutes: b.deposit_hold_minutes } : null,
+      services: services.map(serviceOut),
+    });
   });
 
   r.get("/b/:slug/availability", loadBusiness, (req, res) => {
@@ -50,39 +57,49 @@ export function publicRoutes(db) {
     }
   });
 
-  // Link pessoal do cliente para ver ou cancelar o próprio agendamento.
-  const byToken = db.prepare(
-    "SELECT b.*, z.name AS biz_name, z.slug AS biz_slug, z.phone AS biz_phone, z.timezone AS biz_tz FROM bookings b JOIN businesses z ON z.id = b.business_id WHERE b.cancel_token = ?",
-  );
+  // Link pessoal do cliente para ver, pagar o sinal ou cancelar.
+  const byToken = db.prepare("SELECT * FROM bookings WHERE cancel_token = ?");
+  const load = (token) => {
+    expirePending(db);
+    const b = byToken.get(String(token));
+    return b ? { b, biz: byId.get(b.business_id) } : null;
+  };
 
   r.get("/bookings/:token", (req, res) => {
-    const b = byToken.get(String(req.params.token));
-    if (!b) return res.status(404).json({ error: "Agendamento não encontrado." });
-    res.json(publicBooking(b));
+    const found = load(req.params.token);
+    if (!found) return res.status(404).json({ error: "Agendamento não encontrado." });
+    res.json(publicBooking(found.b, found.biz));
   });
 
   r.post("/bookings/:token/cancel", (req, res) => {
-    const b = byToken.get(String(req.params.token));
-    if (!b) return res.status(404).json({ error: "Agendamento não encontrado." });
-    if (!canCancel(b)) return res.status(409).json({ error: "Esse agendamento não pode mais ser cancelado por aqui. Fale com o estabelecimento." });
-    cancelBooking(db, b.id);
-    res.json(publicBooking(byToken.get(b.cancel_token)));
+    const found = load(req.params.token);
+    if (!found) return res.status(404).json({ error: "Agendamento não encontrado." });
+    if (!canCancel(found.b, found.biz)) {
+      const h = found.biz.cancel_notice_hours;
+      return res.status(409).json({ error: `Pelo link, o cancelamento só pode ser feito até ${h} hora${h === 1 ? "" : "s"} antes. Fale com o estabelecimento.` });
+    }
+    res.json(publicBooking(cancelBooking(db, found.b.id), found.biz));
   });
 
   return r;
 }
 
-function canCancel(b) {
-  if (b.status !== "confirmed") return false;
-  const now = nowIn(b.biz_tz);
-  return b.date > now.date || (b.date === now.date && b.start_min > now.minutes);
+/**
+ * Quem ainda não pagou o sinal pode desistir até o horário.
+ * Confirmados respeitam a antecedência mínima definida pelo negócio.
+ */
+function canCancel(b, biz) {
+  if (b.status !== "confirmed" && b.status !== "pending") return false;
+  const now = nowIn(biz.timezone);
+  const left = minutesBetween(now.date, now.minutes, b.date, b.start_min);
+  if (b.status === "pending") return left > 0;
+  return left > 0 && left >= biz.cancel_notice_hours * 60;
 }
 
 /** O que o cliente pode ver: nada de dados de outros clientes. */
 function publicBooking(b, biz) {
-  const full = biz ? { ...b, biz_name: biz.name, biz_slug: biz.slug, biz_phone: biz.phone, biz_tz: biz.timezone } : b;
   return {
-    business: { name: full.biz_name, slug: full.biz_slug, phone: full.biz_phone },
+    business: { name: biz.name, slug: biz.slug, phone: biz.phone, timezone: biz.timezone, policy: biz.policy, cancelNoticeHours: biz.cancel_notice_hours },
     serviceName: b.service_name,
     price: b.price_cents / 100,
     date: b.date,
@@ -90,6 +107,7 @@ function publicBooking(b, biz) {
     duration: b.end_min - b.start_min,
     clientName: b.client_name,
     status: b.status,
-    canCancel: canCancel(full),
+    canCancel: canCancel(b, biz),
+    payment: paymentInfo(biz, b),
   };
 }

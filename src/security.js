@@ -27,7 +27,12 @@ export function securityHeaders(_req, res, next) {
  */
 export function sameOriginJson(req, res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-  if (!req.is("application/json")) return res.status(415).json({ error: "Envie os dados como JSON." });
+  // POST precisa ser JSON (formulários de outros sites não conseguem enviar JSON).
+  // PUT/DELETE já exigem autorização prévia do navegador (CORS); DELETE pode vir sem corpo.
+  const hasBody = Number(req.get("content-length") || 0) > 0 || req.get("transfer-encoding");
+  if ((req.method === "POST" || hasBody) && !req.is("application/json")) {
+    return res.status(415).json({ error: "Envie os dados como JSON." });
+  }
   const origin = req.get("origin");
   if (origin) {
     let host;

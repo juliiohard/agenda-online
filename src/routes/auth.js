@@ -39,7 +39,7 @@ export function authRoutes(db) {
     const userId = db.transaction(() => {
       const u = db.prepare("INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)").run(data.email, data.name, passwordHash);
       const b = db
-        .prepare("INSERT INTO businesses (owner_id, slug, name, timezone, lunch_start, lunch_end, hours_json) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .prepare("INSERT INTO businesses (owner_id, slug, name, timezone, lunch_start, lunch_end, hours_json, deposit_percent) VALUES (?, ?, ?, ?, ?, ?, ?, 15)")
         .run(u.lastInsertRowid, uniqueSlug(db, slugify(data.businessName)), data.businessName, config.defaultTimezone, 720, 780, JSON.stringify(DEFAULT_HOURS));
       const ins = db.prepare("INSERT INTO services (business_id, name, duration, price_cents, position) VALUES (?, ?, ?, ?, ?)");
       DEFAULT_SERVICES.forEach(([n, d, p], i) => ins.run(b.lastInsertRowid, n, d, p, i));
@@ -66,7 +66,11 @@ export function authRoutes(db) {
 
   r.get("/me", (req, res) => {
     if (!req.user || !req.business) return res.status(401).json({ error: "Não autenticado." });
-    res.json({ user: { name: req.user.name, email: req.user.email }, business: businessOut(req.business) });
+    res.json({
+      user: { name: req.user.name, email: req.user.email },
+      business: businessOut(req.business),
+      remindersAutomatic: !!(config.whatsapp.token && config.whatsapp.phoneNumberId),
+    });
   });
 
   return r;

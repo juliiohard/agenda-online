@@ -17,6 +17,16 @@ export function businessOut(b) {
     lunch: b.lunch_start != null && b.lunch_end != null ? [toHHMM(b.lunch_start), toHHMM(b.lunch_end)] : null,
     hours,
     bookingDays: b.booking_days,
+    depositPercent: b.deposit_percent,
+    depositHoldMinutes: b.deposit_hold_minutes,
+    pixKeyType: b.pix_key_type,
+    pixKey: b.pix_key,
+    pixName: b.pix_name,
+    pixCity: b.pix_city,
+    policy: b.policy,
+    cancelNoticeHours: b.cancel_notice_hours,
+    reminderEnabled: !!b.reminder_enabled,
+    reminderTime: toHHMM(b.reminder_minute),
   };
 }
 
@@ -40,6 +50,12 @@ export function bookingOut(b) {
     note: b.note,
     status: b.status,
     createdBy: b.created_by,
+    deposit: b.deposit_cents / 100,
+    depositPaidAt: b.deposit_paid_at,
+    expiresAt: b.expires_at ? new Date(b.expires_at * 1000).toISOString() : null,
     createdAt: b.created_at,
+    manageToken: b.cancel_token,
+    reminderSentAt: b.reminder_sent_at,
+    reminderError: b.reminder_error,
   };
 }

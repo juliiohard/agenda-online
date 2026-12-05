@@ -1,4 +1,5 @@
 import { $, api, brl, cap, dur, esc, longDate, monShort, toMin, toast, wdShort } from "./common.js";
+import { bindCopy, paymentHtml } from "./pagamento.js";
 
 const slug = decodeURIComponent(location.pathname.split("/")[2] || "");
 const MINE_KEY = "agenda-reservas";
@@ -25,6 +26,8 @@ async function start() {
   $("bizName").textContent = state.biz.name;
   $("bizTag").textContent = [state.biz.tagline, state.biz.phone].filter(Boolean).join(" · ");
   $("main").hidden = false;
+  renderRules();
+  bindCopy($("doneBox"));
   state.svc = state.biz.services[0]?.id ?? null;
   renderServices();
   renderMine();
@@ -48,6 +51,20 @@ async function loadAvailability() {
   const day = state.days.find((d) => d.date === state.date);
   if (!day?.slots.some((s) => s.time === state.time && s.ok)) state.time = null;
   render();
+}
+
+const depositOf = (s) => (state.biz.deposit && s?.price ? Math.round(s.price * state.biz.deposit.percent) / 100 : 0);
+const hoursText = (h) => (h % 24 === 0 && h >= 24 ? `${h / 24} dia${h === 24 ? "" : "s"}` : `${h} hora${h === 1 ? "" : "s"}`);
+
+function renderRules() {
+  const b = state.biz;
+  const lines = [];
+  if (b.deposit) lines.push(`<p><b>Sinal de ${esc(b.deposit.percent)}% via Pix</b> para confirmar o horário, pago logo após agendar. Ele é descontado do valor no dia.</p>`);
+  lines.push(`<p>${b.cancelNoticeHours ? `Cancelamento pelo link até ${esc(hoursText(b.cancelNoticeHours))} antes do horário.` : "Cancelamento pelo link até o horário marcado."}${b.reminderTime ? ` Você recebe um lembrete no WhatsApp na véspera, às ${esc(b.reminderTime)}.` : ""}</p>`);
+  if (b.policy) lines.push(`<p class="mut"></p>`);
+  $("rules").innerHTML = lines.join("");
+  if (b.policy) $("rules").lastElementChild.textContent = b.policy;
+  $("rules").hidden = false;
 }
 
 function renderServices() {
@@ -81,6 +98,10 @@ function render() {
   $("tkSvc").textContent = s?.name || "—";
   $("tkDur").textContent = s ? dur(s.duration) : "—";
   $("tkPrice").textContent = s ? (s.price ? brl(s.price) : "A combinar") : "—";
+  const dep = depositOf(s);
+  $("tkDepL").hidden = $("tkDep").hidden = !dep;
+  $("tkDep").textContent = brl(dep);
+  $("bConfirm").textContent = dep ? "Reservar e pagar o sinal" : "Confirmar agendamento";
   $("bConfirm").disabled = !(s && state.date && state.time);
 }
 
@@ -116,7 +137,8 @@ $("fBook").addEventListener("submit", async (e) => {
     });
     saveMine([...readMine(), { slug, token: r.token, date: r.date, time: r.time, serviceName: r.serviceName }]);
     const link = `${location.origin}/reserva/${encodeURIComponent(r.token)}`;
-    $("doneBox").innerHTML = `<h2>Agendamento confirmado</h2><p>${esc(r.serviceName)}, ${esc(longDate(r.date))} às <b>${esc(r.time)}</b>. Até lá, ${esc(name.split(" ")[0])}!</p><p class="small">Guarde este link para ver ou cancelar: <a href="${esc(link)}">${esc(link)}</a></p>`;
+    const pending = r.status === "pending";
+    $("doneBox").innerHTML = `<h2>${pending ? "Horário reservado: falta o sinal" : "Agendamento confirmado"}</h2><p>${esc(r.serviceName)}, ${esc(longDate(r.date))} às <b>${esc(r.time)}</b>. ${pending ? "" : `Até lá, ${esc(name.split(" ")[0])}!`}</p>${pending ? paymentHtml(r, link) : `<p class="small">Guarde este link para ver ou cancelar: <a href="${esc(link)}">${esc(link)}</a></p>`}`;
     $("doneBox").hidden = false;
     $("cNote").value = "";
     state.time = null;

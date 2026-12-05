@@ -23,6 +23,7 @@
     <div class="step"><h2><span class="n">2</span>Escolha o dia</h2><div class="days" id="dayList"></div></div>
     <div class="step"><h2><span class="n">3</span>Escolha o horário</h2><div id="slotList"></div></div>
     <form class="step" id="fBook" novalidate><h2><span class="n">4</span>Seus dados</h2>
+      <div class="rules" id="rules" hidden></div>
       <div class="row">
         <div class="field"><label for="cName">Nome</label><input id="cName" required autocomplete="name" maxlength="60"></div>
         <div class="field"><label for="cPhone">WhatsApp com DDD</label><input id="cPhone" required type="tel" autocomplete="tel" placeholder="(11) 91234-5678" maxlength="20"></div>
@@ -39,7 +40,7 @@
     <div>Seu horário</div>
     <div class="big" id="tkTime">--:--</div>
     <div id="tkDate"><b>Escolha dia e hora</b></div>
-    <dl><dt>Serviço</dt><dd id="tkSvc">—</dd><dt>Duração</dt><dd id="tkDur">—</dd><dt>Valor</dt><dd id="tkPrice">—</dd></dl>
+    <dl><dt>Serviço</dt><dd id="tkSvc">—</dd><dt>Duração</dt><dd id="tkDur">—</dd><dt>Valor</dt><dd id="tkPrice">—</dd><dt class="dep" id="tkDepL" hidden>Sinal via Pix</dt><dd class="dep" id="tkDep" hidden>—</dd></dl>
     <div class="cut"></div>
     <button class="btn" id="bConfirm" type="submit" form="fBook" disabled>Confirmar agendamento</button>
   </aside>

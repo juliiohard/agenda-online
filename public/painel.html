@@ -33,6 +33,7 @@
         <div><button class="btn2" id="wPrev" type="button" aria-label="Semana anterior">‹</button><button class="btn2" id="wToday" type="button">Hoje</button><button class="btn2" id="wNext" type="button" aria-label="Próxima semana">›</button></div></div>
       <div class="week" id="week"></div>
       <h2 id="dayTitle">Dia</h2>
+      <div class="blocked" id="dayBlocked" hidden></div>
       <ul class="agenda" id="agenda"></ul>
     </div>
     <div class="side">
@@ -46,6 +47,21 @@
         <p class="err" id="mErr" role="alert"></p>
       </form>
 
+      <section class="box" id="remBox"><h3 id="remTitle">Lembretes de amanhã</h3>
+        <p class="small mut" id="remMode"></p>
+        <ul class="list" id="remList"></ul>
+      </section>
+
+      <section class="box"><h3>Folgas e feriados</h3>
+        <ul class="list" id="blkList"></ul>
+        <form id="fBlock" novalidate>
+          <div class="row2 field"><div><label for="bFrom">De</label><input id="bFrom" type="date" required></div><div><label for="bTo">Até</label><input id="bTo" type="date" required></div></div>
+          <div class="field"><label for="bReason">Motivo (opcional)</label><input id="bReason" maxlength="60" placeholder="Folga, férias, curso…"></div>
+          <div class="inline"><button class="btn2" type="submit">Bloquear dias</button><button class="btn2" type="button" id="bHolidays">+ Feriados nacionais</button></div>
+          <p class="err" id="blkErr" role="alert"></p>
+        </form>
+      </section>
+
       <details class="box" id="cfg"><summary>Configurações</summary>
         <form id="fBiz" novalidate>
           <h3>Negócio</h3>
@@ -57,6 +73,17 @@
             <div><label for="sDays">Dias abertos à frente</label><input id="sDays" type="number" min="1" max="90"></div></div>
           <div class="field"><label for="sTz">Fuso horário</label><select id="sTz"></select></div>
           <div class="field"><label for="sL1">Pausa (deixe em branco se não houver)</label><div class="row2"><input id="sL1" type="time" aria-label="Início da pausa"><input id="sL2" type="time" aria-label="Fim da pausa"></div></div>
+          <h3>Sinal via Pix</h3>
+          <div class="row2 field"><div><label for="sDep">Sinal (% do valor)</label><input id="sDep" type="number" min="0" max="100" step="1"></div>
+            <div><label for="sHold">Prazo para pagar</label><select id="sHold"><option value="30">30 min</option><option value="60">1 hora</option><option value="120">2 horas</option><option value="240">4 horas</option><option value="720">12 horas</option><option value="1440">24 horas</option></select></div></div>
+          <div class="row2 field"><div><label for="sKeyType">Tipo de chave</label><select id="sKeyType"><option value="">Sem Pix</option><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="telefone">Telefone</option><option value="email">E-mail</option><option value="aleatoria">Aleatória</option></select></div>
+            <div><label for="sKey">Chave Pix</label><input id="sKey" maxlength="100" autocapitalize="off" spellcheck="false"></div></div>
+          <div class="row2 field"><div><label for="sPixName">Nome do titular</label><input id="sPixName" maxlength="25"></div><div><label for="sPixCity">Cidade do titular</label><input id="sPixCity" maxlength="15"></div></div>
+          <h3>Regras para a cliente</h3>
+          <div class="field"><label for="sNotice">Cancelamento pelo link até (horas antes)</label><input id="sNotice" type="number" min="0" max="168"></div>
+          <div class="field"><label for="sPolicy">Política exibida na página (opcional)</label><textarea id="sPolicy" rows="3" maxlength="500" placeholder="Ex.: Em caso de falta, o sinal não é devolvido. Tolerância de 15 minutos."></textarea></div>
+          <h3>Lembrete por WhatsApp</h3>
+          <div class="inline field"><label><input type="checkbox" id="sRem"> Lembrar na véspera às</label><input type="time" id="sRemTime" aria-label="Horário do lembrete"></div>
           <h3>Horário de funcionamento</h3>
           <div class="hrs field" id="sHours"></div>
           <button class="btn" type="submit">Salvar negócio e horários</button>

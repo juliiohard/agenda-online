@@ -68,6 +68,66 @@ const MIGRATIONS = [
   );
   CREATE INDEX bookings_business_date ON bookings(business_id, date);
   `,
+  // 2: sinal via Pix. Agendamento pode ficar "pending" até o sinal ser recebido.
+  `
+  ALTER TABLE businesses ADD COLUMN deposit_percent INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE businesses ADD COLUMN deposit_hold_minutes INTEGER NOT NULL DEFAULT 120;
+  ALTER TABLE businesses ADD COLUMN pix_key_type TEXT NOT NULL DEFAULT '';
+  ALTER TABLE businesses ADD COLUMN pix_key TEXT NOT NULL DEFAULT '';
+  ALTER TABLE businesses ADD COLUMN pix_name TEXT NOT NULL DEFAULT '';
+  ALTER TABLE businesses ADD COLUMN pix_city TEXT NOT NULL DEFAULT '';
+  ALTER TABLE businesses ADD COLUMN policy TEXT NOT NULL DEFAULT '';
+
+  CREATE TABLE bookings_new (
+    id              INTEGER PRIMARY KEY,
+    business_id     INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    service_id      INTEGER REFERENCES services(id) ON DELETE SET NULL,
+    service_name    TEXT NOT NULL,
+    price_cents     INTEGER NOT NULL DEFAULT 0,
+    date            TEXT NOT NULL,
+    start_min       INTEGER NOT NULL,
+    end_min         INTEGER NOT NULL,
+    client_name     TEXT NOT NULL,
+    client_phone    TEXT NOT NULL DEFAULT '',
+    client_email    TEXT NOT NULL DEFAULT '',
+    note            TEXT NOT NULL DEFAULT '',
+    status          TEXT NOT NULL DEFAULT 'confirmed' CHECK (status IN ('pending','confirmed','cancelled','expired')),
+    created_by      TEXT NOT NULL CHECK (created_by IN ('client','owner')),
+    cancel_token    TEXT NOT NULL UNIQUE,
+    deposit_cents   INTEGER NOT NULL DEFAULT 0,
+    deposit_paid_at TEXT,
+    expires_at      INTEGER,
+    created_at      TEXT NOT NULL DEFAULT (datetime('now')),
+    cancelled_at    TEXT
+  );
+  INSERT INTO bookings_new (id, business_id, service_id, service_name, price_cents, date, start_min, end_min,
+      client_name, client_phone, client_email, note, status, created_by, cancel_token, created_at, cancelled_at)
+    SELECT id, business_id, service_id, service_name, price_cents, date, start_min, end_min,
+      client_name, client_phone, client_email, note, status, created_by, cancel_token, created_at, cancelled_at FROM bookings;
+  DROP TABLE bookings;
+  ALTER TABLE bookings_new RENAME TO bookings;
+  CREATE INDEX bookings_business_date ON bookings(business_id, date);
+  CREATE INDEX bookings_pending ON bookings(status, expires_at);
+  `,
+  // 3: folgas/feriados, antecedência para cancelar e lembretes por WhatsApp.
+  `
+  ALTER TABLE businesses ADD COLUMN cancel_notice_hours INTEGER NOT NULL DEFAULT 24;
+  ALTER TABLE businesses ADD COLUMN reminder_enabled INTEGER NOT NULL DEFAULT 1;
+  ALTER TABLE businesses ADD COLUMN reminder_minute INTEGER NOT NULL DEFAULT 1080;
+  ALTER TABLE bookings ADD COLUMN reminder_sent_at TEXT;
+  ALTER TABLE bookings ADD COLUMN reminder_attempts INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE bookings ADD COLUMN reminder_error TEXT;
+
+  CREATE TABLE blocks (
+    id          INTEGER PRIMARY KEY,
+    business_id INTEGER NOT NULL REFERENCES businesses(id) ON DELETE CASCADE,
+    date_from   TEXT NOT NULL,
+    date_to     TEXT NOT NULL,
+    reason      TEXT NOT NULL DEFAULT '',
+    CHECK (date_from <= date_to)
+  );
+  CREATE INDEX blocks_business ON blocks(business_id, date_from);
+  `,
 ];
 
 export function openDatabase(file) {

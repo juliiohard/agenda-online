@@ -137,3 +137,37 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
 @media(max-width:900px){.book,.panel,.hero{grid-template-columns:minmax(0,1fr)}.ticket{position:static}}
 @media(max-width:600px){.week{gap:3px}.wd{padding:8px 2px}.wd b{font-size:18px}.agenda li{grid-template-columns:60px minmax(0,1fr)}.ticket .big{font-size:42px}.svrow{grid-template-columns:minmax(0,1fr) 60px 72px 36px 40px}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+/* sinal, regras, lembretes, folgas */
+.pix{background:var(--card);border:2px solid var(--coral);border-radius:14px;padding:18px;margin-top:16px}
+.pix h3{font-size:19px}
+.pix textarea{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;resize:none;overflow-wrap:anywhere;margin-bottom:10px}
+.pixbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pixbtns .btn{width:auto;flex:1 1 200px}
+.pixbtns .btn2{flex:1 1 200px;min-height:48px}
+.pix .key{overflow-wrap:anywhere}
+.rules{background:var(--soft);border-radius:12px;padding:14px 16px;margin-bottom:28px;font-size:15px}
+.rules p{margin:0 0 6px}
+.rules p:last-child{margin:0}
+.ticket .dep{border-top:1px solid rgba(255,255,255,.25);padding-top:6px}
+.appt.pending{border-left-color:var(--coral);background:color-mix(in srgb,var(--coral) 10%,var(--card))}
+.appt.expired{border-left-color:var(--line);opacity:.65}
+.appt .acts{display:flex;gap:6px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;background:var(--coral);color:#fff;margin-top:4px}
+.badge.ok{background:var(--ok)}
+.badge.mute{background:var(--line);color:var(--ink)}
+.blocked{background:var(--soft);border-left:6px solid var(--ink);border-radius:10px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.list{list-style:none;margin:0 0 12px;padding:0}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .x{width:44px;flex:none}
+.list .btn2{flex:none}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline label{margin:0;display:flex;gap:8px;align-items:center}
+.inline input[type=time]{width:auto}
+textarea{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+.appt .badge{color:#fff;font-size:13px}
+.appt .badge.mute{color:var(--ink)}
+#blkList{max-height:340px;overflow-y:auto}
+#payBox:not(:empty),#rules{margin-top:16px}
+.ticket .dep{border-top:0;padding-top:0}
