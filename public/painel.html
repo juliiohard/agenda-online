@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel · Agenda Online</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <div>
+    <h1 id="bizName">Painel</h1>
+    <p class="tag" id="who"></p>
+  </div>
+  <div class="side">
+    <div class="linkbox"><code id="pubLink">…</code><button class="btn2" id="bCopy" type="button">Copiar link</button><a class="btn2" id="bOpen" href="#" target="_blank" rel="noopener">Abrir</a></div>
+    <div><button class="btn2" id="bLogout" type="button">Sair</button></div>
+  </div>
+</div></header>
+<div class="status" id="status" role="status">Carregando…</div>
+
+<main class="band" id="main" hidden><div class="wrap">
+  <div class="setup" id="setupHint" hidden><b>Primeiro passo:</b> abra <a href="#cfg" id="openCfg">Configurações</a> e cadastre seus serviços, preços e horários. Depois copie o link acima e mande para os clientes.</div>
+  <div class="stats" id="stats"></div>
+  <div class="panel">
+    <div>
+      <div class="weeknav"><h2 id="weekTitle">Semana</h2>
+        <div><button class="btn2" id="wPrev" type="button" aria-label="Semana anterior">‹</button><button class="btn2" id="wToday" type="button">Hoje</button><button class="btn2" id="wNext" type="button" aria-label="Próxima semana">›</button></div></div>
+      <div class="week" id="week"></div>
+      <h2 id="dayTitle">Dia</h2>
+      <ul class="agenda" id="agenda"></ul>
+    </div>
+    <div class="side">
+      <form class="box" id="fManual" novalidate><h3>Novo agendamento</h3>
+        <div class="field"><label for="mSvc">Serviço</label><select id="mSvc"></select></div>
+        <div class="row2 field"><div><label for="mDate">Dia</label><input id="mDate" type="date" required></div><div><label for="mTime">Hora</label><select id="mTime" required></select></div></div>
+        <div class="field"><label for="mName">Cliente</label><input id="mName" required maxlength="60"></div>
+        <div class="field"><label for="mPhone">WhatsApp (opcional)</label><input id="mPhone" type="tel" maxlength="20"></div>
+        <div class="field"><label for="mNote">Observação (opcional)</label><input id="mNote" maxlength="280"></div>
+        <button class="btn" type="submit">Adicionar</button>
+        <p class="err" id="mErr" role="alert"></p>
+      </form>
+
+      <details class="box" id="cfg"><summary>Configurações</summary>
+        <form id="fBiz" novalidate>
+          <h3>Negócio</h3>
+          <div class="field"><label for="sName">Nome</label><input id="sName" maxlength="60"></div>
+          <div class="field"><label for="sSlug">Endereço do link (/b/…)</label><input id="sSlug" maxlength="40" autocapitalize="off" spellcheck="false"></div>
+          <div class="field"><label for="sTag">Descrição ou endereço</label><input id="sTag" maxlength="120"></div>
+          <div class="field"><label for="sPhone">Telefone exibido aos clientes</label><input id="sPhone" type="tel" maxlength="20"></div>
+          <div class="row2 field"><div><label for="sStep">Intervalo da agenda</label><select id="sStep"><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+            <div><label for="sDays">Dias abertos à frente</label><input id="sDays" type="number" min="1" max="90"></div></div>
+          <div class="field"><label for="sTz">Fuso horário</label><select id="sTz"></select></div>
+          <div class="field"><label for="sL1">Pausa (deixe em branco se não houver)</label><div class="row2"><input id="sL1" type="time" aria-label="Início da pausa"><input id="sL2" type="time" aria-label="Fim da pausa"></div></div>
+          <h3>Horário de funcionamento</h3>
+          <div class="hrs field" id="sHours"></div>
+          <button class="btn" type="submit">Salvar negócio e horários</button>
+          <p class="err" id="bizErr" role="alert"></p>
+        </form>
+        <form id="fSvcs" novalidate>
+          <h3>Serviços</h3>
+          <div class="svrow head"><span>Nome</span><span>Min</span><span>R$</span><span title="Visível para clientes">Ativo</span><span></span></div>
+          <div id="sSvcs"></div>
+          <p><button class="btn2" type="button" id="sAdd">+ Serviço</button></p>
+          <button class="btn" type="submit">Salvar serviços</button>
+          <p class="err" id="svcErr" role="alert"></p>
+        </form>
+      </details>
+    </div>
+  </div>
+</div></main>
+<script type="module" src="/js/painel.js"></script>
+</body>
+</html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm, trustworthy booking book for a small business and its clients
+   IDEA a printed appointment book: large hanging times down the margin, a tear-off ticket for the client
+   PICTURE the working schedule itself: time grid to pick from, the ticket summary, the owner's day sheet
+   COLOUR white ground, ultramarine band, coral accent for the chosen slot, ink black; night navy
+   TYPE Schibsted Grotesk 800 for titles and times, Schibsted Grotesk for text
+   LAYOUT laptop: steps column + sticky ticket; phone: one column, ticket bar at bottom */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d22);--ink:light-dark(#14131a,#eef0ff);--mut:light-dark(#5b5d70,#a9acd0);--blue:light-dark(#2430d6,#4f5bff);--band:light-dark(#2430d6,#161b5c);--coral:#ff5a3c;--soft:light-dark(#eef0ff,#151938);--line:light-dark(#dfe1ee,#272b52);--card:light-dark(#ffffff,#10132e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;text-wrap:balance}
+.tag{margin:6px 0 0;opacity:.85}
+.note{font-size:13px;opacity:.8;margin-top:4px}
+nav{display:flex;gap:6px;background:rgba(255,255,255,.12);padding:5px;border-radius:12px}
+nav a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:9px;font-weight:700;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:#fff;color:#2430d6}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.status{font-size:13px;padding:8px max(5vw,16px);background:var(--soft);color:var(--mut)}
+.status:empty{display:none}
+h2{font-size:24px;line-height:1.15;margin:0 0 14px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0 0 10px}
+.n{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-size:14px;margin-right:8px;vertical-align:2px}
+.book{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:40px;align-items:start}
+.step{padding-bottom:28px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:10px}
+.opt{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;min-height:44px}
+.opt:hover{border-color:var(--blue)}
+.opt[aria-pressed=true]{border-color:var(--blue);background:var(--soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.opt b{display:block}
+.opt span{color:var(--mut);font-size:14px;white-space:nowrap}
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.day{flex:none;width:72px;scroll-snap-align:start;text-align:center;padding:10px 4px}
+.day b{font-size:24px;line-height:1.1}
+.day small{display:block;color:var(--mut);font-size:13px}
+.day:disabled{opacity:.4;cursor:not-allowed}
+.slotg{margin-bottom:14px}
+.slotg h4{margin:0 0 8px;font-size:14px;color:var(--mut);font-weight:500}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.slot{font-weight:700;text-align:center;padding:10px 0}
+.slot[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:none}
+.slot:disabled{text-decoration:line-through;opacity:.35;cursor:not-allowed}
+.empty{color:var(--mut);padding:18px;border:1.5px dashed var(--line);border-radius:12px}
+form .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+input,select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+.ticket{position:sticky;top:16px;background:var(--band);color:#fff;border-radius:16px;padding:22px;overflow:hidden}
+.ticket::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 92px);border-top:2px dashed rgba(255,255,255,.35)}
+.ticket .big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.ticket dl{margin:16px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.ticket dt{opacity:.75}
+.ticket dd{margin:0;font-weight:700;text-align:right}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:800;min-height:48px;cursor:pointer;width:100%;margin-top:40px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn2{background:transparent;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.btn2:hover{border-color:var(--blue)}
+.mine li,.agenda li{list-style:none}
+.mine ul,.agenda ul{margin:0;padding:0}
+.mine li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.done{background:var(--soft);border-radius:16px;padding:22px;margin-bottom:28px;border-left:6px solid var(--coral)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:var(--soft);border-radius:12px;padding:14px 16px}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.stat span{font-size:14px;color:var(--mut)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-bottom:24px}
+.wd{padding:10px 6px 8px;text-align:center}
+.wd b{font-size:22px;display:block;line-height:1.1}
+.wd small{font-size:13px;color:var(--mut);display:block}
+.meter{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--blue)}
+.wd[aria-pressed=true] .meter i{background:var(--coral)}
+.weeknav{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.panel{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start}
+.agenda li{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;border-top:1px solid var(--line)}
+.agenda .t{font-weight:800;font-size:22px;padding-top:8px;white-space:nowrap}
+.agenda .free{color:var(--mut);padding:12px 0;min-height:44px;background:none;border:0;text-align:left;cursor:pointer}
+.agenda .free:hover{color:var(--blue)}
+.agenda .free .t{font-size:16px;font-weight:500;padding:0}
+.appt{background:var(--soft);border-left:5px solid var(--blue);border-radius:10px;padding:10px 14px;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;align-items:center}
+.appt b{display:block;font-size:17px}
+.appt span{color:var(--mut);font-size:14px}
+.appt a{color:var(--blue);font-weight:700}
+.side{display:grid;gap:24px}
+.box{border:1.5px solid var(--line);border-radius:16px;padding:18px}
+details summary{cursor:pointer;font-weight:800;font-size:17px;min-height:44px;display:flex;align-items:center}
+.hrs{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.hrs label{margin:0;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.hrs input[type=checkbox]{width:20px;min-height:20px}
+.svrow{display:grid;grid-template-columns:minmax(0,1fr) 72px 84px 44px;gap:6px;margin-bottom:6px}
+.x{border:1.5px solid var(--line);background:none;border-radius:10px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:900px){.book,.panel{grid-template-columns:minmax(0,1fr)}.ticket{position:static}}
+@media(max-width:600px){.week{gap:3px}.wd{padding:8px 2px}.wd b{font-size:18px}.agenda li{grid-template-columns:60px minmax(0,1fr)}.ticket .big{font-size:42px}}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div><h1 id="bizName">Estúdio Lima</h1><p class="tag" id="bizTag">Cabelo e barba</p><div class="note" id="sampleNote">Nome, serviços e horários são de exemplo: o dono altera em Painel › Configurações.</div></div>
+  <nav aria-label="Seções"><a href="#agendar" id="navBook">Agendar</a><a href="#painel" id="navPanel">Painel do dono</a></nav>
+</div></header>
+<div class="status" id="status">Conectando…</div>
+
+<main>
+<section id="vBook" class="band"><div class="wrap book">
+  <div>
+    <div id="doneBox" class="done" hidden></div>
+    <div class="step"><h2><span class="n">1</span>Escolha o serviço</h2><div class="svcs" id="svcList"></div></div>
+    <div class="step"><h2><span class="n">2</span>Escolha o dia</h2><div class="days" id="dayList"></div></div>
+    <div class="step"><h2><span class="n">3</span>Escolha o horário</h2><div id="slotList"></div></div>
+    <form class="step" id="fBook"><h2><span class="n">4</span>Seus dados</h2>
+      <div class="row">
+        <div><label for="cName">Nome</label><input id="cName" required autocomplete="name" maxlength="60"></div>
+        <div><label for="cPhone">WhatsApp</label><input id="cPhone" required type="tel" autocomplete="tel" placeholder="(11) 91234-5678" maxlength="20"></div>
+      </div>
+      <div style="margin-top:12px"><label for="cNote">Observação (opcional)</label><input id="cNote" maxlength="140"></div>
+    </form>
+    <div class="mine" id="mineBox" hidden><h2>Seus agendamentos</h2><ul id="mineList"></ul></div>
+  </div>
+  <aside class="ticket" aria-live="polite">
+    <div style="opacity:.75">Seu horário</div>
+    <div class="big" id="tkTime">--:--</div>
+    <div id="tkDate" style="font-weight:700;margin-top:4px">Escolha dia e hora</div>
+    <dl><dt>Serviço</dt><dd id="tkSvc">—</dd><dt>Duração</dt><dd id="tkDur">—</dd><dt>Valor</dt><dd id="tkPrice">—</dd></dl>
+    <button class="btn" id="bConfirm" type="submit" form="fBook" disabled>Confirmar agendamento</button>
+  </aside>
+</div></section>
+
+<section id="vPanel" class="band" hidden><div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="panel">
+    <div>
+      <div class="weeknav"><h2 style="margin:0" id="weekTitle">Semana</h2>
+        <div style="display:flex;gap:6px"><button class="btn2" id="wPrev" aria-label="Semana anterior">‹</button><button class="btn2" id="wToday">Hoje</button><button class="btn2" id="wNext" aria-label="Próxima semana">›</button></div></div>
+      <div class="week" id="week"></div>
+      <h2 id="dayTitle">Dia</h2>
+      <div class="agenda"><ul id="agenda"></ul></div>
+    </div>
+    <div class="side">
+      <form class="box" id="fManual"><h3>Novo agendamento</h3>
+        <div style="display:grid;gap:10px">
+          <div><label for="mSvc">Serviço</label><select id="mSvc"></select></div>
+          <div class="row" style="gap:10px"><div><label for="mDate">Dia</label><input id="mDate" type="date" required></div><div><label for="mTime">Hora</label><select id="mTime" required></select></div></div>
+          <div><label for="mName">Cliente</label><input id="mName" required maxlength="60"></div>
+          <div><label for="mPhone">WhatsApp</label><input id="mPhone" type="tel" maxlength="20"></div>
+          <button class="btn" style="margin-top:4px" type="submit">Adicionar</button>
+        </div>
+      </form>
+      <details class="box" id="setBox"><summary>Configurações</summary>
+        <form id="fSet" style="display:grid;gap:14px;margin-top:10px">
+          <div><label for="sName">Nome do negócio</label><input id="sName" maxlength="60"></div>
+          <div><label for="sTag">Descrição, endereço, telefone</label><input id="sTag" maxlength="120"></div>
+          <div class="row" style="gap:10px"><div><label for="sStep">Intervalo</label><select id="sStep"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></div>
+            <div><label for="sL1">Pausa (início–fim)</label><div style="display:flex;gap:6px"><input id="sL1" type="time" aria-label="Início da pausa"><input id="sL2" type="time" aria-label="Fim da pausa"></div></div></div>
+          <div><h3>Horário de funcionamento</h3><div class="hrs" id="sHours"></div></div>
+          <div><h3>Serviços</h3><div class="svrow" style="font-size:13px;color:var(--mut)"><span>Nome</span><span>Min</span><span>R$</span><span></span></div><div id="sSvcs"></div>
+            <button class="btn2" type="button" id="sAdd">+ Serviço</button></div>
+          <button class="btn" style="margin-top:0" type="submit">Salvar configurações</button>
+        </form>
+      </details>
+    </div>
+  </div>
+</div></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const DEF={name:"Estúdio Lima",tag:"Cabelo e barba · Rua das Flores, 120 · (11) 5555-0142",step:30,lunch:["12:00","13:00"],
+  hours:{"0":null,"1":["09:00","19:00"],"2":["09:00","19:00"],"3":["09:00","19:00"],"4":["09:00","19:00"],"5":["09:00","20:00"],"6":["09:00","14:00"]},
+  services:[{id:"s1",name:"Corte masculino",dur:30,price:45},{id:"s2",name:"Corte + barba",dur:60,price:75},{id:"s3",name:"Barba",dur:30,price:35},{id:"s4",name:"Coloração",dur:90,price:120},{id:"s5",name:"Hidratação",dur:45,price:60}]};
+const WD=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const toM=t=>{const[h,m]=String(t).split(":").map(Number);return h*60+m};
+const toT=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const brl=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const wdS=d=>d.toLocaleDateString("pt-BR",{weekday:"short"}).replace(".","");
+const longD=d=>d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+const durS=m=>m>=60?(Math.floor(m/60)+"h"+(m%60?" "+m%60:"")):m+" min";
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>ymd(new Date());
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),3200)};
+const wa=p=>{let d=String(p||"").replace(/\D/g,"");if(!d)return"";if(d.length<=11)d="55"+d;return"https://wa.me/"+d};
+
+const S={cfg:DEF,items:[],mine:[],busy:[],mode:"loading",admin:false,uid:null};
+const sel={svc:null,date:null,time:null};
+let pDate=today(),wStart=null,lastDone=null,dirty=false,db=null;
+
+/* ---------- regras de horário ---------- */
+const firstOpen=()=>{for(let i=0;i<14;i++){const ds=ymd(addD(new Date(),i)),h=hoursOf(ds);if(h&&(i||new Date().getHours()*60<toM(h[1])))return ds}return today()};
+const hoursOf=ds=>{const h=S.cfg.hours?.[String(pd(ds).getDay())];return Array.isArray(h)&&h[0]&&h[1]?h:null};
+const svcById=id=>(S.cfg.services||[]).find(s=>s.id===id);
+const activeBusy=()=>S.busy.filter(b=>b.status!=="cancel");
+function slotsFor(ds,dur,ignoreId){
+  const h=hoursOf(ds);if(!h)return[];
+  const step=Number(S.cfg.step)||30,o=toM(h[0]),c=toM(h[1]);
+  const L=S.cfg.lunch&&S.cfg.lunch[0]&&S.cfg.lunch[1]?[toM(S.cfg.lunch[0]),toM(S.cfg.lunch[1])]:null;
+  const now=new Date(),nowM=ds===today()?now.getHours()*60+now.getMinutes():-1;
+  const busy=activeBusy().filter(b=>b.date===ds&&b.id!==ignoreId).map(b=>[toM(b.time),toM(b.time)+Number(b.dur||30)]);
+  const out=[];
+  for(let t=o;t+dur<=c;t+=step){
+    const e=t+dur;let ok=t>nowM;
+    if(L&&t<L[1]&&e>L[0])continue;
+    for(const[a,b]of busy)if(t<b&&e>a)ok=false;
+    out.push({t:toT(t),ok});
+  }
+  return out;
+}
+
+/* ---------- armazenamento: compartilhado (db) ou demonstração local ---------- */
+const LK="agenda-online-demo";
+function seed(){
+  const names=[["Rafael Souza","11987650001"],["Ana Paula Reis","11987650002"],["Bruno Tavares","11987650003"],["Carla Mendes","11987650004"],["Diego Ramos","11987650005"],["Fernanda Lopes","11987650006"],["Gustavo Pires","11987650007"],["Helena Costa","11987650008"]];
+  const items=[];let k=0;S.items=items;S.busy=items;
+  for(let i=-4;i<8;i++){const ds=ymd(addD(new Date(),i));if(!hoursOf(ds))continue;
+    for(let j=0;j<3+((i+4)%3);j++){const sv=DEF.services[(i+j+8)%DEF.services.length];const free=slotsFor(ds,sv.dur).filter(s=>s.ok);if(!free.length)break;
+      const pick=free[(j*5+(i+4)*3)%free.length];const[n,p]=names[k++%names.length];
+      items.push({id:rid(),date:ds,time:pick.t,dur:sv.dur,svc:sv.id,svcName:sv.name,price:sv.price,name:n,phone:p,note:"",status:"ok",uid:"c"+k,at:Date.now()});}}
+  return{cfg:DEF,items};
+}
+let L=null;
+function startLocal(){
+  S.mode="local";S.admin=true;S.uid="me";
+  try{L=JSON.parse(localStorage.getItem(LK)||"null")}catch(e){L=null}
+  if(!L||!Array.isArray(L.items))L=seed();
+  syncLocal();
+  $("status").textContent="Modo demonstração: os agendamentos ficam só neste navegador e os clientes listados são exemplos.";
+  pDate=firstOpen();render();renderSettings();
+}
+function syncLocal(){S.cfg={...DEF,...L.cfg};S.items=L.items;S.busy=L.items;S.mine=L.items.filter(i=>i.uid==="me");try{localStorage.setItem(LK,JSON.stringify(L))}catch(e){}}
+
+async function book(item,asOwner){
+  if(S.mode==="local"){item.uid=asOwner?"admin":"me";L.items.push(item);syncLocal();render();return}
+  item.uid=S.uid;
+  const keep=S.mine.filter(i=>i.date>=ymd(addD(new Date(),-60)));
+  await db.doc("bookings/"+S.uid).set({items:[...keep,item]});
+  await db.doc("busy/"+item.id).set({date:item.date,time:item.time,dur:item.dur});
+}
+async function cancel(item){
+  if(S.mode==="local"){const x=L.items.find(i=>i.id===item.id);if(x)x.status="cancel";syncLocal();render();return}
+  const owner=item.uid||S.uid,list=owner===S.uid?S.mine:S.items.filter(i=>i.uid===owner);
+  await db.doc("bookings/"+owner).set({items:list.map(i=>{const c={...i};delete c.uid;if(c.id===item.id)c.status="cancel";return c})});
+  await db.doc("busy/"+item.id).delete();
+}
+async function saveCfg(c){
+  if(S.mode==="local"){L.cfg=c;syncLocal();render();return}
+  await db.doc("config/main").set(c);
+}
+const fail=e=>{console.error(e);toast(e?.code==="invalid_argument"?"Sem permissão para salvar. Peça ao dono acesso de Contribuidor.":e?.code==="quota_exceeded"?"A agenda atingiu o limite de armazenamento.":"Não foi possível salvar. Tente de novo.")};
+
+const init=async()=>{
+  db=window.claude?.use?await claude.use("db"):null;
+  if(!db)return startLocal();
+  const u=await claude.use("user");
+  S.uid=await u?.id?.()??null;S.admin=(await u?.canEdit?.())??false;S.mode="db";pDate=firstOpen();
+  $("sampleNote").hidden=false;
+  let got=false;const timer=setTimeout(()=>{if(!got)$("status").textContent="Não foi possível carregar a agenda ainda. Os horários podem estar desatualizados."},10000);
+  const ok=s=>{if(!s.metadata.fromCache){got=true;clearTimeout(timer);$("status").textContent=""}};
+  const err=e=>{clearTimeout(timer);$("status").textContent="A agenda está indisponível no momento."};
+  db.doc("config/main").onSnapshot(s=>{ok(s);if(s.exists){S.cfg={...DEF,...s.data()};$("sampleNote").hidden=true}if(!dirty)renderSettings();render()},err);
+  db.collection("busy").onSnapshot(q=>{ok(q);S.busy=q.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+  if(S.uid)db.doc("bookings/"+S.uid).onSnapshot(s=>{S.mine=s.exists?(s.data().items||[]).map(i=>({...i,uid:S.uid})):[];render()},err);
+  if(S.admin)db.collection("bookings").onSnapshot(q=>{S.items=q.docs.flatMap(d=>(d.data().items||[]).map(i=>({...i,uid:d.id})));render()},err);
+  if(!S.uid)$("status").textContent="Entre na sua conta para agendar.";
+  render();renderSettings();
+};
+
+/* ---------- vista do cliente ---------- */
+function renderBook(){
+  const svcs=S.cfg.services||[];
+  if(!svcById(sel.svc))sel.svc=svcs[0]?.id||null;
+  $("svcList").innerHTML=svcs.length?svcs.map(s=>`<button type="button" class="opt" data-svc="${esc(s.id)}" aria-pressed="${s.id===sel.svc}"><b>${esc(s.name)}</b><span>${esc(durS(Number(s.dur)))} · ${esc(brl(s.price))}</span></button>`).join(""):`<div class="empty">Nenhum serviço cadastrado ainda.</div>`;
+  const days=[];for(let i=0;i<21;i++)days.push(ymd(addD(new Date(),i)));
+  const sv=svcById(sel.svc),dur=Number(sv?.dur)||30;
+  const open=ds=>sv&&slotsFor(ds,dur).some(s=>s.ok);
+  if(!sel.date||!days.includes(sel.date)||!open(sel.date))sel.date=days.find(open)||null;
+  $("dayList").innerHTML=days.map(ds=>{const d=pd(ds),o=open(ds);return`<button type="button" class="opt day" data-day="${ds}" aria-pressed="${ds===sel.date}" ${o?"":"disabled"}><small>${esc(ds===today()?"hoje":wdS(d))}</small><b>${d.getDate()}</b><small>${esc(d.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""))}</small></button>`}).join("");
+  const sl=sel.date&&sv?slotsFor(sel.date,dur):[];
+  if(sel.time&&!sl.some(s=>s.t===sel.time&&s.ok))sel.time=null;
+  const grp=[["Manhã",0,720],["Tarde",720,1080],["Noite",1080,1440]].map(([n,a,b])=>[n,sl.filter(s=>toM(s.t)>=a&&toM(s.t)<b)]).filter(g=>g[1].length);
+  $("slotList").innerHTML=grp.length?grp.map(([n,l])=>`<div class="slotg"><h4>${n}</h4><div class="slots">${l.map(s=>`<button type="button" class="opt slot" data-time="${s.t}" aria-pressed="${s.t===sel.time}" ${s.ok?"":"disabled aria-label='"+s.t+" ocupado'"}>${s.t}</button>`).join("")}</div></div>`).join(""):`<div class="empty">Sem horários livres nos próximos dias.</div>`;
+  $("tkTime").textContent=sel.time||"--:--";
+  $("tkDate").textContent=sel.date?longD(pd(sel.date)):"Escolha dia e hora";
+  $("tkSvc").textContent=sv?.name||"—";$("tkDur").textContent=sv?durS(dur):"—";$("tkPrice").textContent=sv?brl(sv.price):"—";
+  $("bConfirm").disabled=!(sv&&sel.date&&sel.time&&(S.mode==="local"||S.uid));
+  const mine=S.mine.filter(i=>i.status!=="cancel"&&i.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  $("mineBox").hidden=!mine.length;
+  $("mineList").innerHTML=mine.map(i=>`<li><div><b>${esc(longD(pd(i.date)))}, ${esc(i.time)}</b><div style="color:var(--mut);font-size:14px">${esc(i.svcName)} · ${esc(brl(i.price))}</div></div><button class="btn2" data-cancel="${esc(i.id)}" data-own="1">Cancelar</button></li>`).join("");
+  if(lastDone){$("doneBox").hidden=false;$("doneBox").innerHTML=`<h2 style="margin-bottom:6px">Agendamento confirmado</h2><div>${esc(lastDone.svcName)}, ${esc(longD(pd(lastDone.date)))} às <b>${esc(lastDone.time)}</b>. Até lá, ${esc(lastDone.name.split(" ")[0])}!</div>`}else $("doneBox").hidden=true;
+}
+
+/* ---------- painel do dono ---------- */
+function renderPanel(){
+  const act=S.items.filter(i=>i.status!=="cancel");
+  if(!wStart){const d=pd(pDate);wStart=ymd(addD(d,-((d.getDay()+6)%7)))}
+  const wk=[...Array(7)].map((_,i)=>ymd(addD(pd(wStart),i)));
+  const cap=ds=>{const h=hoursOf(ds);if(!h)return 0;let m=toM(h[1])-toM(h[0]);const l=S.cfg.lunch;if(l&&l[0]&&l[1])m-=Math.max(0,toM(l[1])-toM(l[0]));return Math.max(m,0)};
+  const inWk=act.filter(i=>wk.includes(i.date));
+  const capW=wk.reduce((a,d)=>a+cap(d),0),usedW=inWk.reduce((a,i)=>a+Number(i.dur||0),0);
+  $("stats").innerHTML=[[act.filter(i=>i.date===today()).length,"atendimentos hoje"],[inWk.length,"na semana"],[brl(inWk.reduce((a,i)=>a+Number(i.price||0),0)),"receita prevista na semana"],[(capW?Math.round(usedW/capW*100):0)+"%","ocupação da semana"]].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${l}</span></div>`).join("");
+  $("weekTitle").textContent=pd(wk[0]).toLocaleDateString("pt-BR",{day:"numeric",month:"short"})+" a "+pd(wk[6]).toLocaleDateString("pt-BR",{day:"numeric",month:"short"});
+  $("week").innerHTML=wk.map(ds=>{const n=act.filter(i=>i.date===ds),c=cap(ds),u=n.reduce((a,i)=>a+Number(i.dur||0),0);return`<button class="opt wd" data-pday="${ds}" aria-pressed="${ds===pDate}"><small>${esc(ds===today()?"hoje":wdS(pd(ds)))}</small><b>${pd(ds).getDate()}</b><small>${c?n.length+" agend.":"fechado"}</small><div class="meter"><i style="width:${c?Math.min(100,Math.round(u/c*100)):0}%"></i></div></button>`}).join("");
+  $("dayTitle").textContent=longD(pd(pDate)).replace(/^./,c=>c.toUpperCase());
+  const h=hoursOf(pDate),day=act.filter(i=>i.date===pDate).sort((a,b)=>a.time.localeCompare(b.time));
+  if(!h&&!day.length){$("agenda").innerHTML=`<li style="display:block"><div class="empty" style="margin-top:12px">Fechado neste dia.</div></li>`}
+  else{
+    const step=Number(S.cfg.step)||30,o=h?toM(h[0]):toM(day[0].time),c=h?toM(h[1]):toM(day.at(-1).time)+30,l=S.cfg.lunch;
+    const rows=[];let t=o;const pend=[...day];
+    while(t<c||pend.length){
+      const ap=pend.filter(i=>toM(i.time)<t+step&&toM(i.time)>=t-0||toM(i.time)<t);
+      if(ap.length){for(const i of ap){pend.splice(pend.indexOf(i),1);const href=wa(i.phone);
+        rows.push(`<li><div class="t">${esc(i.time)}</div><div class="appt"><div><b>${esc(i.name)}</b><span>${esc(i.svcName)} · ${esc(durS(Number(i.dur)))} · ${esc(brl(i.price))}${i.note?" · "+esc(i.note):""}</span>${href?`<div><a href="${esc(href)}" target="_blank" rel="noopener">WhatsApp ${esc(i.phone)}</a></div>`:""}</div><button class="btn2" data-cancel="${esc(i.id)}">Cancelar</button></div></li>`);
+        t=Math.max(t,toM(i.time)+Number(i.dur||step));}
+        t=Math.ceil((t-o)/step)*step+o;continue}
+      if(t>=c)break;
+      if(l&&l[0]&&l[1]&&t>=toM(l[0])&&t<toM(l[1])){rows.push(`<li><div class="t" style="font-size:16px;font-weight:500;color:var(--mut)">${toT(t)}</div><div class="free" style="cursor:default">Pausa até ${esc(l[1])}</div></li>`);t=toM(l[1]);continue}
+      const past=pDate<today()||(pDate===today()&&t<=new Date().getHours()*60+new Date().getMinutes());
+      rows.push(`<li><div class="t" style="font-size:16px;font-weight:500;color:var(--mut);padding-top:12px">${toT(t)}</div><button class="free" data-new="${toT(t)}" ${past?"disabled":""}>${past?"—":"Livre · adicionar"}</button></li>`);
+      t+=step;
+    }
+    $("agenda").innerHTML=rows.join("");
+  }
+  const mS=$("mSvc"),cur=mS.value;
+  mS.innerHTML=(S.cfg.services||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} (${esc(durS(Number(s.dur)))})</option>`).join("");
+  if(svcById(cur))mS.value=cur;
+  if(!$("mDate").value)$("mDate").value=pDate;
+  fillManualTimes();
+}
+function fillManualTimes(keep){
+  const sv=svcById($("mSvc").value),ds=$("mDate").value,el=$("mTime"),cur=keep||el.value;
+  const sl=sv&&ds?slotsFor(ds,Number(sv.dur)||30).filter(s=>s.ok):[];
+  el.innerHTML=sl.length?sl.map(s=>`<option>${s.t}</option>`).join(""):`<option value="">Sem horário</option>`;
+  if(sl.some(s=>s.t===cur))el.value=cur;
+}
+
+/* ---------- configurações ---------- */
+function renderSettings(){
+  const c=S.cfg;$("sName").value=c.name||"";$("sTag").value=c.tag||"";$("sStep").value=String(c.step||30);
+  $("sL1").value=c.lunch?.[0]||"";$("sL2").value=c.lunch?.[1]||"";
+  $("sHours").innerHTML=[1,2,3,4,5,6,0].map(d=>{const h=c.hours?.[String(d)];return`<label><input type="checkbox" id="hO${d}" ${h?"checked":""}>${WD[d]}</label><input type="time" id="hA${d}" value="${esc(h?.[0]||"09:00")}" aria-label="${WD[d]} abre"><input type="time" id="hB${d}" value="${esc(h?.[1]||"18:00")}" aria-label="${WD[d]} fecha">`}).join("");
+  $("sSvcs").innerHTML=(c.services||[]).map(svRow).join("");
+  dirty=false;
+}
+const svRow=s=>`<div class="svrow" data-id="${esc(s.id)}"><input aria-label="Nome do serviço" value="${esc(s.name)}" maxlength="40"><input aria-label="Duração em minutos" type="number" min="5" step="5" value="${esc(s.dur)}"><input aria-label="Preço" type="number" min="0" step="0.01" value="${esc(s.price)}"><button type="button" class="x" aria-label="Remover serviço">×</button></div>`;
+
+function render(){
+  $("bizName").textContent=S.cfg.name||"Agenda";$("bizTag").textContent=S.cfg.tag||"";
+  const r=location.hash==="#painel"&&S.admin?"painel":"agendar";
+  $("navPanel").hidden=!S.admin;
+  $("vBook").hidden=r!=="agendar";$("vPanel").hidden=r!=="painel";
+  $("navBook").setAttribute("aria-current",r==="agendar"?"page":"false");$("navPanel").setAttribute("aria-current",r==="painel"?"page":"false");
+  if(r==="agendar")renderBook();else renderPanel();
+}
+
+/* ---------- eventos ---------- */
+addEventListener("hashchange",render);
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.svc){sel.svc=b.dataset.svc;lastDone=null;renderBook()}
+  else if(b.dataset.day){sel.date=b.dataset.day;sel.time=null;renderBook()}
+  else if(b.dataset.time){sel.time=b.dataset.time;renderBook()}
+  else if(b.dataset.pday){pDate=b.dataset.pday;$("mDate").value=pDate;renderPanel()}
+  else if(b.dataset.new){$("mDate").value=pDate;fillManualTimes(b.dataset.new);$("mName").focus()}
+  else if(b.dataset.cancel){
+    const list=b.dataset.own?S.mine:S.items,it=list.find(i=>i.id===b.dataset.cancel);if(!it)return;
+    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Confirmar cancelamento";setTimeout(()=>{if(b.isConnected){b.dataset.armed="";b.textContent="Cancelar"}},4000);return}
+    b.disabled=true;try{await cancel(it);toast("Agendamento cancelado")}catch(er){fail(er);b.disabled=false}}
+  else if(b.classList.contains("x")){b.parentElement.remove();dirty=true}
+});
+$("wPrev").onclick=()=>{wStart=ymd(addD(pd(wStart),-7));pDate=wStart;renderPanel()};
+$("wNext").onclick=()=>{wStart=ymd(addD(pd(wStart),7));pDate=wStart;renderPanel()};
+$("wToday").onclick=()=>{pDate=today();wStart=null;renderPanel()};
+$("mSvc").onchange=()=>fillManualTimes();$("mDate").onchange=()=>fillManualTimes();
+$("fSet").oninput=()=>{dirty=true};
+$("sAdd").onclick=()=>{$("sSvcs").insertAdjacentHTML("beforeend",svRow({id:"s"+rid(),name:"",dur:30,price:0}));dirty=true;$("sSvcs").lastElementChild.querySelector("input").focus()};
+
+$("fBook").addEventListener("submit",async e=>{
+  e.preventDefault();const sv=svcById(sel.svc);
+  const name=$("cName").value.trim(),phone=$("cPhone").value.trim();
+  if(!sv||!sel.date||!sel.time)return toast("Escolha serviço, dia e horário");
+  if(!name||phone.replace(/\D/g,"").length<10)return toast("Informe nome e WhatsApp com DDD");
+  if(!slotsFor(sel.date,Number(sv.dur)).some(s=>s.t===sel.time&&s.ok)){sel.time=null;renderBook();return toast("Esse horário acabou de ser ocupado. Escolha outro.")}
+  const it={id:rid(),date:sel.date,time:sel.time,dur:Number(sv.dur),svc:sv.id,svcName:sv.name,price:Number(sv.price),name,phone,note:$("cNote").value.trim(),status:"ok",at:Date.now()};
+  $("bConfirm").disabled=true;
+  try{await book(it,false);lastDone=it;sel.time=null;$("cNote").value="";renderBook();scrollTo({top:0,behavior:"smooth"})}catch(er){fail(er);renderBook()}
+});
+$("fManual").addEventListener("submit",async e=>{
+  e.preventDefault();const sv=svcById($("mSvc").value),ds=$("mDate").value,t=$("mTime").value,name=$("mName").value.trim();
+  if(!sv||!ds||!t||!name)return toast("Preencha serviço, dia, hora e cliente");
+  const it={id:rid(),date:ds,time:t,dur:Number(sv.dur),svc:sv.id,svcName:sv.name,price:Number(sv.price),name,phone:$("mPhone").value.trim(),note:"",status:"ok",at:Date.now()};
+  try{await book(it,true);$("mName").value="";$("mPhone").value="";pDate=ds;wStart=null;toast("Agendamento adicionado");renderPanel()}catch(er){fail(er)}
+});
+$("fSet").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const hours={};for(const d of[0,1,2,3,4,5,6]){const a=$("hA"+d).value,b=$("hB"+d).value;hours[String(d)]=$("hO"+d).checked&&a&&b&&a<b?[a,b]:null}
+  const services=[...$("sSvcs").children].map(r=>{const[n,d,p]=r.querySelectorAll("input");return{id:r.dataset.id,name:n.value.trim(),dur:Math.max(5,Number(d.value)||30),price:Math.max(0,Number(p.value)||0)}}).filter(s=>s.name);
+  const l1=$("sL1").value,l2=$("sL2").value;
+  const c={name:$("sName").value.trim()||"Minha agenda",tag:$("sTag").value.trim(),step:Number($("sStep").value),lunch:l1&&l2&&l1<l2?[l1,l2]:null,hours,services};
+  try{await saveCfg(c);S.cfg={...DEF,...c};dirty=false;renderSettings();render();toast("Configurações salvas")}catch(er){fail(er)}
+});
+
+render();init();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agendar horário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <div><h1 id="bizName">Carregando…</h1><p class="tag" id="bizTag"></p></div>
+</div></header>
+<div class="status" id="status" role="status"></div>
+
+<main class="band" id="main" hidden><div class="wrap book">
+  <div>
+    <div id="doneBox" class="done" hidden></div>
+    <div class="step"><h2><span class="n">1</span>Escolha o serviço</h2><div class="svcs" id="svcList"></div></div>
+    <div class="step"><h2><span class="n">2</span>Escolha o dia</h2><div class="days" id="dayList"></div></div>
+    <div class="step"><h2><span class="n">3</span>Escolha o horário</h2><div id="slotList"></div></div>
+    <form class="step" id="fBook" novalidate><h2><span class="n">4</span>Seus dados</h2>
+      <div class="row">
+        <div class="field"><label for="cName">Nome</label><input id="cName" required autocomplete="name" maxlength="60"></div>
+        <div class="field"><label for="cPhone">WhatsApp com DDD</label><input id="cPhone" required type="tel" autocomplete="tel" placeholder="(11) 91234-5678" maxlength="20"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="cEmail">E-mail (opcional)</label><input id="cEmail" type="email" autocomplete="email" maxlength="120"></div>
+        <div class="field"><label for="cNote">Observação (opcional)</label><input id="cNote" maxlength="280"></div>
+      </div>
+      <p class="err" id="bookErr" role="alert"></p>
+    </form>
+    <div id="mineBox" hidden><h2>Agendados neste aparelho</h2><ul class="agenda" id="mineList"></ul></div>
+  </div>
+  <aside class="ticket" aria-live="polite">
+    <div>Seu horário</div>
+    <div class="big" id="tkTime">--:--</div>
+    <div id="tkDate"><b>Escolha dia e hora</b></div>
+    <dl><dt>Serviço</dt><dd id="tkSvc">—</dd><dt>Duração</dt><dd id="tkDur">—</dd><dt>Valor</dt><dd id="tkPrice">—</dd></dl>
+    <div class="cut"></div>
+    <button class="btn" id="bConfirm" type="submit" form="fBook" disabled>Confirmar agendamento</button>
+  </aside>
+</div></main>
+<script type="module" src="/js/agendar.js"></script>
+</body>
+</html>

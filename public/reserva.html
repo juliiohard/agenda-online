@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Meu agendamento</title>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top band"><div class="wrap"><div><h1 id="bizName">Meu agendamento</h1><p class="tag" id="bizTag"></p></div></div></header>
+<main class="band"><div class="narrow">
+  <div class="status" id="status" role="status">Carregando…</div>
+  <div id="card" hidden>
+    <div class="ticket">
+      <div id="tkState">Confirmado</div>
+      <div class="big" id="tkTime">--:--</div>
+      <div><b id="tkDate"></b></div>
+      <dl><dt>Serviço</dt><dd id="tkSvc"></dd><dt>Duração</dt><dd id="tkDur"></dd><dt>Valor</dt><dd id="tkPrice"></dd><dt>Nome</dt><dd id="tkName"></dd></dl>
+      <div class="cut"></div>
+      <button class="btn" id="bCancel" type="button">Cancelar agendamento</button>
+      <p class="small" id="noCancel" hidden>Para mudar ou cancelar, fale com o estabelecimento.</p>
+    </div>
+    <p><a class="btn2" id="again" href="/">Agendar outro horário</a></p>
+  </div>
+</div></main>
+<script type="module" src="/js/reserva.js"></script>
+</body>
+</html>

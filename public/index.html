@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda Online</title>
+<meta name="description" content="Agenda online para o seu negócio: clientes marcam horário sozinhos e você acompanha tudo num painel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="top band">
+  <div class="wrap hero">
+    <div>
+      <h1>Sua agenda aberta para os clientes, 24 horas por dia</h1>
+      <p class="lead">Os clientes escolhem o serviço e um horário livre pelo seu link, sem criar conta. Você vê o dia inteiro num painel e não marca dois clientes no mesmo horário.</p>
+      <div class="preview" aria-hidden="true">
+        <div><b>09:00</b><span>Corte + barba · Rafael</span></div>
+        <div><b>10:00</b><span>Coloração · Ana Paula</span></div>
+        <div><b>11:30</b><span>Livre</span></div>
+      </div>
+    </div>
+    <div class="auth">
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabSignup" aria-selected="true" aria-controls="fSignup">Criar conta</button>
+        <button role="tab" id="tabLogin" aria-selected="false" aria-controls="fLogin">Entrar</button>
+      </div>
+      <form id="fSignup" novalidate>
+        <div class="field"><label for="suBiz">Nome do negócio</label><input id="suBiz" required maxlength="60" placeholder="Ex.: Barbearia do Zé" autocomplete="organization"></div>
+        <div class="field"><label for="suName">Seu nome</label><input id="suName" required maxlength="60" autocomplete="name"></div>
+        <div class="field"><label for="suEmail">E-mail</label><input id="suEmail" type="email" required maxlength="120" autocomplete="email"></div>
+        <div class="field"><label for="suPass">Senha (mínimo 8 caracteres)</label><input id="suPass" type="password" required minlength="8" autocomplete="new-password"></div>
+        <button class="btn" type="submit">Criar minha agenda</button>
+        <p class="err" id="suErr" role="alert"></p>
+      </form>
+      <form id="fLogin" hidden novalidate>
+        <div class="field"><label for="liEmail">E-mail</label><input id="liEmail" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="liPass">Senha</label><input id="liPass" type="password" required autocomplete="current-password"></div>
+        <button class="btn" type="submit">Entrar</button>
+        <p class="err" id="liErr" role="alert"></p>
+      </form>
+    </div>
+  </div>
+</header>
+<main class="band">
+  <div class="wrap features">
+    <div><h3>Link próprio para divulgar</h3><p>Cada negócio ganha um endereço, como /b/barbearia-do-ze, para pôr na bio do Instagram ou mandar no WhatsApp.</p></div>
+    <div><h3>Sem horários duplicados</h3><p>O servidor confere cada pedido antes de gravar. Dois clientes nunca ficam com o mesmo horário.</p></div>
+    <div><h3>Do seu jeito</h3><p>Você define os serviços, a duração e o preço de cada um, o horário de cada dia e a pausa do almoço.</p></div>
+    <div><h3>O cliente cancela sozinho</h3><p>Quem agenda recebe um link pessoal para ver ou cancelar, e o horário volta a ficar livre na hora.</p></div>
+  </div>
+</main>
+<footer class="band"><div class="wrap">Agenda Online</div></footer>
+<script type="module" src="/js/inicio.js"></script>
+</body>
+</html>
