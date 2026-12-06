@@ -62,5 +62,5 @@ export const config = {
   },
 
   // E-mails com acesso ao painel de administração (separados por vírgula).
-  adminEmails: (env.ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean),
+  adminEmails: (env.ADMIN_EMAILS || "").split(/[,;\s]+/).map((e) => e.replace(/["']/g, "").trim().toLowerCase()).filter(Boolean),
 };
