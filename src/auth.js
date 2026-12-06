@@ -65,12 +65,14 @@ export function loadSession(db) {
      WHERE s.token_hash = ? AND s.expires_at > ?`,
   );
   const findBusiness = db.prepare("SELECT * FROM businesses WHERE owner_id = ?");
+  const firstUser = db.prepare("SELECT MIN(id) AS id FROM users");
   return (req, _res, next) => {
     const token = readCookie(req, COOKIE);
     if (token) {
       const user = find.get(sha256(token), Math.floor(Date.now() / 1000));
       if (user) {
-        req.user = user;
+        // A primeira conta criada no sistema é a da dona da plataforma.
+        req.user = { ...user, platformOwner: firstUser.get().id === user.id };
         req.business = findBusiness.get(user.id);
       }
     }
@@ -87,7 +89,7 @@ export function destroyAllSessions(db, userId) {
   db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
 }
 
-export const isAdmin = (user) => !!user && config.adminEmails.includes(String(user.email).toLowerCase());
+export const isAdmin = (user) => !!user && (user.platformOwner === true || config.adminEmails.includes(String(user.email).toLowerCase()));
 
 export function requireAdmin(req, res, next) {
   if (!isAdmin(req.user)) return res.status(404).json({ error: "Rota não encontrada." });

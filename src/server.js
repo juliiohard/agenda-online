@@ -15,6 +15,7 @@ startReminderLoop(db, createWhatsAppSender());
 const asaas = createAsaas();
 const mailer = createMailer();
 if (!asaas) console.log("Asaas não configurado (ASAAS_API_KEY): assinaturas desativadas.");
+console.log(`Administração: primeira conta criada${config.adminEmails.length ? ` + ${config.adminEmails.length} e-mail(s) em ADMIN_EMAILS` : " (ADMIN_EMAILS vazia)"}.`);
 if (!mailer) console.log("SMTP não configurado: links de nova senha aparecem só no log.");
 
 const server = createApp(db, { asaas, mailer }).listen(config.port, () => {
