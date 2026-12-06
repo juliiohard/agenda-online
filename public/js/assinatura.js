@@ -60,7 +60,7 @@ async function cancel(e) {
   if (!armed(e.currentTarget, "Confirmar cancelamento")) return;
   $("subErr").textContent = "";
   try {
-    billing = await api("POST", "/billing/cancel");
+    billing = await api("POST", "/billing/cancel", {});
     render();
     toast("Assinatura cancelada.");
   } catch (err) {
