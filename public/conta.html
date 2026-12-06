@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/brand.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Criar conta · {{brand.name}}</title>
+<meta name="description" content="Crie sua agenda online em 2 minutos. {{plan.trialDays}} dias grátis, sem cartão.">
+</head>
+<body>
+<nav class="nav band"><div class="wrap"><a class="logo" href="/">{{brand.name}}</a><div><a href="/entrar">Entrar</a><a class="btn2" href="/cadastro">Testar grátis</a></div></div></nav>
+<main class="band acct"><div class="narrow">
+  <div class="auth">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabSignup" aria-selected="true" aria-controls="fSignup">Criar conta</button>
+      <button role="tab" id="tabLogin" aria-selected="false" aria-controls="fLogin">Entrar</button>
+    </div>
+    <form id="fSignup" novalidate>
+      <p class="mut small">{{plan.trialDays}} dias grátis. Não pedimos cartão para testar.</p>
+      <div class="field"><label for="suBiz">Nome do seu espaço</label><input id="suBiz" required maxlength="60" placeholder="Ex.: Studio Bella Nails" autocomplete="organization"></div>
+      <div class="field"><label for="suName">Seu nome</label><input id="suName" required maxlength="60" autocomplete="name"></div>
+      <div class="field"><label for="suEmail">E-mail</label><input id="suEmail" type="email" required maxlength="120" autocomplete="email"></div>
+      <div class="field"><label for="suPass">Senha (mínimo 8 caracteres)</label><input id="suPass" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field check"><input id="suTerms" type="checkbox" required><label for="suTerms">Li e aceito os <a href="/termos" target="_blank">Termos de Uso</a> e a <a href="/privacidade" target="_blank">Política de Privacidade</a>.</label></div>
+      <button class="btn" type="submit">Começar meu teste grátis</button>
+      <p class="err" id="suErr" role="alert"></p>
+    </form>
+    <form id="fLogin" hidden novalidate>
+      <div class="field"><label for="liEmail">E-mail</label><input id="liEmail" type="email" required autocomplete="email"></div>
+      <div class="field"><label for="liPass">Senha</label><input id="liPass" type="password" required autocomplete="current-password"></div>
+      <button class="btn" type="submit">Entrar</button>
+      <p class="err" id="liErr" role="alert"></p>
+      <p class="small"><a href="/esqueci-senha">Esqueci minha senha</a></p>
+    </form>
+  </div>
+</div></main>
+<footer class="band"><div class="wrap foot"><div><b>{{brand.name}}</b><br>Suporte: {{brand.support}}</div><div><a href="/termos">Termos de uso</a> · <a href="/privacidade">Política de privacidade</a></div></div></footer>
+<script type="module" src="/js/conta.js"></script>
+</body>
+</html>

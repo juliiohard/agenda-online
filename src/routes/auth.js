@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { config } from "../config.js";
-import { createSession, destroySession, dummyVerify, hashPassword, verifyPassword } from "../auth.js";
-import { loginSchema, parse, signupSchema } from "../schemas.js";
+import {
+  createSession, destroyAllSessions, destroySession, dummyVerify, hashPassword, isAdmin, randomToken, requireAuth, sha256, verifyPassword,
+} from "../auth.js";
+import { billingOut } from "../billing.js";
+import { resetEmail } from "../mailer.js";
+import { changePasswordSchema, forgotSchema, loginSchema, parse, resetSchema, signupSchema } from "../schemas.js";
 import { businessOut } from "../serialize.js";
 import { rateLimit } from "../security.js";
 
@@ -25,7 +29,7 @@ function uniqueSlug(db, base) {
   return slug;
 }
 
-export function authRoutes(db) {
+export function authRoutes(db, { mailer = null } = {}) {
   const r = Router();
   const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: "Muitas tentativas de login. Aguarde 15 minutos." });
 
@@ -37,10 +41,12 @@ export function authRoutes(db) {
     }
     const passwordHash = await hashPassword(data.password);
     const userId = db.transaction(() => {
-      const u = db.prepare("INSERT INTO users (email, name, password_hash) VALUES (?, ?, ?)").run(data.email, data.name, passwordHash);
+      const u = db.prepare("INSERT INTO users (email, name, password_hash, terms_accepted_at) VALUES (?, ?, ?, datetime('now'))").run(data.email, data.name, passwordHash);
+      const trialEnds = Math.floor(Date.now() / 1000) + config.plan.trialDays * 86400;
       const b = db
-        .prepare("INSERT INTO businesses (owner_id, slug, name, timezone, lunch_start, lunch_end, hours_json, deposit_percent) VALUES (?, ?, ?, ?, ?, ?, ?, 15)")
-        .run(u.lastInsertRowid, uniqueSlug(db, slugify(data.businessName)), data.businessName, config.defaultTimezone, 720, 780, JSON.stringify(DEFAULT_HOURS));
+        .prepare(`INSERT INTO businesses (owner_id, slug, name, timezone, lunch_start, lunch_end, hours_json, deposit_percent, plan_status, trial_ends_at)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, 15, 'trial', ?)`)
+        .run(u.lastInsertRowid, uniqueSlug(db, slugify(data.businessName)), data.businessName, config.defaultTimezone, 720, 780, JSON.stringify(DEFAULT_HOURS), trialEnds);
       const ins = db.prepare("INSERT INTO services (business_id, name, duration, price_cents, position) VALUES (?, ?, ?, ?, ?)");
       DEFAULT_SERVICES.forEach(([n, d, p], i) => ins.run(b.lastInsertRowid, n, d, p, i));
       return u.lastInsertRowid;
@@ -70,8 +76,69 @@ export function authRoutes(db) {
       user: { name: req.user.name, email: req.user.email },
       business: businessOut(req.business),
       remindersAutomatic: !!(config.whatsapp.token && config.whatsapp.phoneNumberId),
+      billing: billingOut(req.business),
+      isAdmin: isAdmin(req.user),
     });
   });
 
+  // ---- senha ----
+  const resetLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, message: "Muitos pedidos de redefinição. Tente mais tarde." });
+
+  r.post("/forgot", resetLimiter, async (req, res) => {
+    const d = parse(forgotSchema, req.body, res);
+    if (!d) return;
+    const user = db.prepare("SELECT * FROM users WHERE email = ?").get(d.email);
+    // A resposta é sempre a mesma, para não revelar quais e-mails têm conta.
+    const answer = { ok: true, message: "Se houver uma conta com esse e-mail, enviamos um link para criar uma senha nova." };
+    if (!user) return res.json(answer);
+    const link = createResetLink(db, user.id, baseUrl(req));
+    if (mailer) {
+      try {
+        await mailer.send({ to: user.email, ...resetEmail(user.name.split(" ")[0], link) });
+      } catch (e) {
+        console.error("Falha ao enviar e-mail de senha:", e.message);
+      }
+    } else {
+      console.log(`[sem SMTP] Link de redefinição para ${user.email}: ${link}`);
+    }
+    res.json(answer);
+  });
+
+  r.post("/reset", resetLimiter, async (req, res) => {
+    const d = parse(resetSchema, req.body, res);
+    if (!d) return;
+    const row = db.prepare("SELECT * FROM password_resets WHERE token_hash = ? AND expires_at > ?").get(sha256(d.token), Math.floor(Date.now() / 1000));
+    if (!row) return res.status(400).json({ error: "Este link expirou ou já foi usado. Peça um novo." });
+    const hash = await hashPassword(d.password);
+    db.transaction(() => {
+      db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, row.user_id);
+      db.prepare("DELETE FROM password_resets WHERE user_id = ?").run(row.user_id);
+      destroyAllSessions(db, row.user_id);
+    })();
+    createSession(db, res, row.user_id);
+    res.json({ ok: true });
+  });
+
+  r.post("/password", requireAuth, limiter, async (req, res) => {
+    const d = parse(changePasswordSchema, req.body, res);
+    if (!d) return;
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+    if (!(await verifyPassword(d.current, user.password_hash))) return res.status(400).json({ error: "A senha atual está incorreta.", field: "current" });
+    const hash = await hashPassword(d.password);
+    db.prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hash, user.id);
+    destroyAllSessions(db, user.id);
+    createSession(db, res, user.id);
+    res.json({ ok: true });
+  });
+
   return r;
+}
+
+export const baseUrl = (req) => config.publicUrl || `${req.protocol}://${req.get("host")}`;
+
+/** Gera um link de uso único, válido por 1 hora. */
+export function createResetLink(db, userId, base) {
+  const token = randomToken();
+  db.prepare("INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)").run(sha256(token), userId, Math.floor(Date.now() / 1000) + 3600);
+  return `${base}/redefinir-senha#${token}`;
 }

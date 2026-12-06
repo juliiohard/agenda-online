@@ -11,6 +11,15 @@ export const signupSchema = z.object({
   email: z.string().trim().toLowerCase().email("E-mail inválido.").max(120),
   password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres.").max(200),
   businessName: text(60).min(2, "Informe o nome do negócio."),
+  acceptTerms: z.literal(true, { message: "Para criar a conta, aceite os Termos de Uso e a Política de Privacidade." }),
+});
+
+export const password = z.string().min(8, "A senha precisa ter pelo menos 8 caracteres.").max(200);
+export const forgotSchema = z.object({ email: z.string().trim().toLowerCase().max(120) });
+export const resetSchema = z.object({ token: z.string().min(10).max(200), password });
+export const changePasswordSchema = z.object({ current: z.string().max(200), password });
+export const documentSchema = z.object({
+  document: z.string().transform((v) => v.replace(/\D/g, "")).refine((v) => v.length === 11 || v.length === 14, "Informe um CPF ou CNPJ válido."),
 });
 
 export const loginSchema = z.object({

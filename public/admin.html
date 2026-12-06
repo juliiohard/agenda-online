@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/brand.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Administração · {{brand.name}}</title>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <div><h1>Administração</h1><p class="tag">{{brand.name}} · assinantes e cobrança</p></div>
+  <div class="inline"><a class="btn2" href="/painel">Meu painel</a></div>
+</div></header>
+<div class="status" id="status" role="status">Carregando…</div>
+<main class="band" id="main" hidden><div class="wrap">
+  <div class="stats" id="stats"></div>
+  <div class="inline field"><label for="q" class="sr">Buscar</label><input id="q" type="search" placeholder="Buscar por nome, e-mail ou link" autocomplete="off"><select id="fStatus" aria-label="Filtrar situação"><option value="">Todas as situações</option><option value="trial">Em teste</option><option value="active">Ativas</option><option value="past_due">Em atraso</option><option value="canceled">Canceladas</option><option value="comp">Cortesia</option><option value="blocked">Pausadas</option></select></div>
+  <div class="tablewrap"><table class="adm">
+    <thead><tr><th>Negócio</th><th>Responsável</th><th>Situação</th><th>Agend. 30d</th><th>Criado</th><th>Ações</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <div class="box" id="linkBox" hidden><h3>Link de nova senha</h3><p class="small mut">Vale por 1 hora e só funciona uma vez. Mande só para a dona da conta.</p><textarea id="linkOut" rows="2" readonly></textarea></div>
+</div></main>
+<script type="module" src="/js/admin.js"></script>
+</body>
+</html>

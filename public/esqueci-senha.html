@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/brand.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Esqueci minha senha · {{brand.name}}</title>
+</head>
+<body>
+<nav class="nav band"><div class="wrap"><a class="logo" href="/">{{brand.name}}</a><div><a href="/entrar">Entrar</a><a class="btn2" href="/cadastro">Testar grátis</a></div></div></nav>
+<main class="band acct"><div class="narrow"><div class="auth">
+  <h2>Esqueci minha senha</h2>
+  <form id="fForgot" novalidate>
+    <p class="mut small">Informe o e-mail da conta. Se ele estiver cadastrado, você recebe um link para criar uma senha nova.</p>
+    <div class="field"><label for="fgEmail">E-mail</label><input id="fgEmail" type="email" required autocomplete="email"></div>
+    <button class="btn" type="submit">Enviar link</button>
+    <p class="err" id="fgErr" role="alert"></p>
+  </form>
+  <div id="fgDone" class="done" hidden><b>Pronto.</b> Se o e-mail estiver cadastrado, o link chega em alguns minutos. Olhe também a caixa de spam. Não chegou? Fale com o suporte: {{brand.support}}</div>
+  <p class="small"><a href="/entrar">Voltar para o login</a></p>
+</div></div></main>
+<footer class="band"><div class="wrap foot"><div><b>{{brand.name}}</b><br>Suporte: {{brand.support}}</div><div><a href="/termos">Termos de uso</a> · <a href="/privacidade">Política de privacidade</a></div></div></footer>
+<script type="module" src="/js/senha.js"></script>
+</body>
+</html>
