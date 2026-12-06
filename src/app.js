@@ -54,7 +54,12 @@ export function createApp(db, { asaas = null, mailer = null } = {}) {
   app.get("/b/:slug", page("agendar.html"));
   app.get("/reserva/:token", page("reserva.html"));
   app.use((req, res, next) => (/\.html$/.test(req.path) ? res.redirect(301, req.path.replace(/(index)?\.html$/, "")) : next()));
-  app.use(express.static(publicDir, { index: false, maxAge: config.isProduction ? "1h" : 0 }));
+  // JS e CSS são conferidos a cada visita (ETag): depois de um deploy, ninguém fica com a versão antiga.
+  app.use(express.static(publicDir, {
+    index: false,
+    maxAge: config.isProduction ? "1h" : 0,
+    setHeaders: (res, file) => { if (/\.(js|css)$/.test(file)) res.setHeader("Cache-Control", "no-cache"); },
+  }));
   app.use(page("404.html", 404));
 
   // eslint-disable-next-line no-unused-vars
