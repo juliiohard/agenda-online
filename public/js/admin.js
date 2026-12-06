@@ -9,6 +9,11 @@ async function load() {
     data = await api("GET", "/admin/businesses");
   } catch (e) {
     $("status").textContent = e.status === 401 ? "Faça login primeiro." : e.status === 404 ? "Acesso restrito à administração." : e.message;
+    if (e.status === 404) {
+      api("GET", "/auth/me").then((me) => {
+        $("status").textContent = `Acesso restrito à administração. Você entrou como ${me.user.email}: esse e-mail precisa estar na variável ADMIN_EMAILS.`;
+      }).catch(() => {});
+    }
     if (e.status === 401) location.replace("/entrar");
     return;
   }
