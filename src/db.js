@@ -128,6 +128,35 @@ const MIGRATIONS = [
   );
   CREATE INDEX blocks_business ON blocks(business_id, date_from);
   `,
+  // 4: assinatura (Asaas), recuperação de senha e aceite dos termos.
+  `
+  ALTER TABLE users ADD COLUMN terms_accepted_at TEXT;
+
+  ALTER TABLE businesses ADD COLUMN plan_status TEXT NOT NULL DEFAULT 'trial';
+  ALTER TABLE businesses ADD COLUMN trial_ends_at INTEGER;
+  ALTER TABLE businesses ADD COLUMN paid_until INTEGER;
+  ALTER TABLE businesses ADD COLUMN asaas_customer_id TEXT;
+  ALTER TABLE businesses ADD COLUMN asaas_subscription_id TEXT;
+  ALTER TABLE businesses ADD COLUMN billing_document TEXT NOT NULL DEFAULT '';
+  ALTER TABLE businesses ADD COLUMN invoice_url TEXT NOT NULL DEFAULT '';
+  CREATE INDEX businesses_subscription ON businesses(asaas_subscription_id);
+  CREATE INDEX businesses_customer ON businesses(asaas_customer_id);
+
+  CREATE TABLE password_resets (
+    token_hash TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  );
+
+  CREATE TABLE billing_events (
+    id          INTEGER PRIMARY KEY,
+    dedupe_key  TEXT NOT NULL UNIQUE,
+    business_id INTEGER REFERENCES businesses(id) ON DELETE SET NULL,
+    event       TEXT NOT NULL,
+    payload     TEXT NOT NULL,
+    created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  `,
 ];
 
 export function openDatabase(file) {

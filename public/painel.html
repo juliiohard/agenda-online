@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel · Agenda Online</title>
+<title>Painel · {{brand.name}}</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/brand.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -19,12 +20,13 @@
   </div>
   <div class="side">
     <div class="linkbox"><code id="pubLink">…</code><button class="btn2" id="bCopy" type="button">Copiar link</button><a class="btn2" id="bOpen" href="#" target="_blank" rel="noopener">Abrir</a></div>
-    <div><button class="btn2" id="bLogout" type="button">Sair</button></div>
+    <div class="inline"><a class="btn2" id="bAdmin" href="/admin" hidden>Administração</a><button class="btn2" id="bLogout" type="button">Sair</button></div>
   </div>
 </div></header>
 <div class="status" id="status" role="status">Carregando…</div>
 
 <main class="band" id="main" hidden><div class="wrap">
+  <div class="planbar" id="planBar" role="status" hidden></div>
   <div class="setup" id="setupHint" hidden><b>Primeiro passo:</b> abra <a href="#cfg" id="openCfg">Configurações</a> e cadastre seus serviços, preços e horários. Depois copie o link acima e mande para os clientes.</div>
   <div class="stats" id="stats"></div>
   <div class="panel">
@@ -46,6 +48,17 @@
         <button class="btn" type="submit">Adicionar</button>
         <p class="err" id="mErr" role="alert"></p>
       </form>
+
+      <section class="box" id="subBox" hidden><h3>Assinatura</h3>
+        <div id="subInfo"></div>
+        <form id="fSub" novalidate hidden>
+          <div class="field"><label for="subDoc">CPF ou CNPJ para a cobrança</label><input id="subDoc" inputmode="numeric" maxlength="18" autocomplete="off" placeholder="Somente números"></div>
+          <button class="btn" type="submit" id="subBtn">Assinar</button>
+          <p class="small mut">Você paga por Pix, boleto ou cartão na fatura do Asaas.</p>
+        </form>
+        <div class="inline" id="subActs"></div>
+        <p class="err" id="subErr" role="alert"></p>
+      </section>
 
       <section class="box" id="remBox"><h3 id="remTitle">Lembretes de amanhã</h3>
         <p class="small mut" id="remMode"></p>
@@ -97,10 +110,19 @@
           <button class="btn" type="submit">Salvar serviços</button>
           <p class="err" id="svcErr" role="alert"></p>
         </form>
+        <form id="fPass" novalidate>
+          <h3>Senha de acesso</h3>
+          <div class="field"><label for="pCur">Senha atual</label><input id="pCur" type="password" autocomplete="current-password"></div>
+          <div class="field"><label for="pNew">Senha nova (mínimo 8 caracteres)</label><input id="pNew" type="password" minlength="8" autocomplete="new-password"></div>
+          <button class="btn2" type="submit">Trocar senha</button>
+          <p class="err" id="passErr" role="alert"></p>
+        </form>
+        <p class="small mut"><a href="/termos" target="_blank">Termos de uso</a> · <a href="/privacidade" target="_blank">Privacidade</a> · Suporte: {{brand.support}}</p>
       </details>
     </div>
   </div>
 </div></main>
 <script type="module" src="/js/painel.js"></script>
+<script type="module" src="/js/assinatura.js"></script>
 </body>
 </html>

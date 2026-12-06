@@ -1,4 +1,4 @@
-import { $, api, brl, cap, dur, esc, longDate, monShort, toMin, toast, wdShort } from "./common.js";
+import { $, api, brl, cap, dur, esc, longDate, monShort, toMin, toast, wdShort, whatsapp } from "./common.js";
 import { bindCopy, paymentHtml } from "./pagamento.js";
 
 const slug = decodeURIComponent(location.pathname.split("/")[2] || "");
@@ -25,6 +25,11 @@ async function start() {
   document.title = `Agendar · ${state.biz.name}`;
   $("bizName").textContent = state.biz.name;
   $("bizTag").textContent = [state.biz.tagline, state.biz.phone].filter(Boolean).join(" · ");
+  if (state.biz.available === false) {
+    const wa = whatsapp(state.biz.phone);
+    $("status").innerHTML = `Os agendamentos online deste estabelecimento estão temporariamente indisponíveis.${wa ? ` <a href="${esc(wa)}" target="_blank" rel="noopener">Fale pelo WhatsApp</a>.` : ""}`;
+    return;
+  }
   $("main").hidden = false;
   renderRules();
   bindCopy($("doneBox"));

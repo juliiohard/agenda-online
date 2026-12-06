@@ -43,7 +43,7 @@ describe("conta e login", () => {
   const owner = client();
 
   test("cria conta com negócio, serviços padrão e cookie seguro", async () => {
-    const r = await owner("POST", "/api/auth/signup", { name: "Ana", email: "ANA@exemplo.com", password: "senha-forte-1", businessName: "Salão da Ana" });
+    const r = await owner("POST", "/api/auth/signup", { name: "Ana", email: "ANA@exemplo.com", password: "senha-forte-1", businessName: "Salão da Ana", acceptTerms: true });
     assert.equal(r.status, 201);
     assert.match(r.setCookie, /HttpOnly/i);
     assert.match(r.setCookie, /SameSite=Lax/i);
@@ -56,9 +56,9 @@ describe("conta e login", () => {
 
   test("não aceita e-mail repetido nem senha curta", async () => {
     const c = client();
-    assert.equal((await c("POST", "/api/auth/signup", { name: "X", email: "ana@exemplo.com", password: "outra-senha-1", businessName: "Outro" })).status, 400);
-    assert.equal((await c("POST", "/api/auth/signup", { name: "Xu", email: "ana@exemplo.com", password: "outra-senha-1", businessName: "Outro" })).status, 409);
-    assert.equal((await c("POST", "/api/auth/signup", { name: "Xu", email: "x@exemplo.com", password: "curta", businessName: "Outro" })).status, 400);
+    assert.equal((await c("POST", "/api/auth/signup", { name: "X", email: "ana@exemplo.com", password: "outra-senha-1", businessName: "Outro", acceptTerms: true })).status, 400);
+    assert.equal((await c("POST", "/api/auth/signup", { name: "Xu", email: "ana@exemplo.com", password: "outra-senha-1", businessName: "Outro", acceptTerms: true })).status, 409);
+    assert.equal((await c("POST", "/api/auth/signup", { name: "Xu", email: "x@exemplo.com", password: "curta", businessName: "Outro", acceptTerms: true })).status, 400);
   });
 
   test("login errado falha; certo funciona; logout encerra a sessão", async () => {
@@ -87,7 +87,7 @@ describe("agendamento", () => {
   let service, slug;
 
   before(async () => {
-    await owner("POST", "/api/auth/signup", { name: "Bia", email: "bia@exemplo.com", password: "senha-forte-2", businessName: "Barbearia Bia" });
+    await owner("POST", "/api/auth/signup", { name: "Bia", email: "bia@exemplo.com", password: "senha-forte-2", businessName: "Barbearia Bia", acceptTerms: true });
     slug = (await owner("GET", "/api/business")).data.slug;
     db.prepare("UPDATE businesses SET cancel_notice_hours = 0 WHERE slug = ?").run(slug);
     service = (await owner("POST", "/api/services", { name: "Corte", duration: 30, price: 45, active: true })).data;
@@ -142,7 +142,7 @@ describe("agendamento", () => {
     const mine = await owner("POST", "/api/bookings", { serviceId: service.id, date: monday, time: "15:00", name: "Cliente Fiel", phone: "" });
     assert.equal(mine.status, 201);
     const other = client();
-    await other("POST", "/api/auth/signup", { name: "Cid", email: "cid@exemplo.com", password: "senha-forte-3", businessName: "Clínica Cid" });
+    await other("POST", "/api/auth/signup", { name: "Cid", email: "cid@exemplo.com", password: "senha-forte-3", businessName: "Clínica Cid", acceptTerms: true });
     assert.equal((await other("POST", `/api/bookings/${mine.data.id}/cancel`, {})).status, 404);
     assert.equal((await other("GET", `/api/bookings?from=${monday}&to=${monday}`)).data.length, 0);
     assert.equal((await other("PUT", `/api/services/${service.id}`, { name: "x", duration: 30, price: 1, active: true })).status, 404);
@@ -175,7 +175,7 @@ describe("sinal via Pix", () => {
   let slug, service;
 
   before(async () => {
-    await owner("POST", "/api/auth/signup", { name: "Gabi", email: "gabi@exemplo.com", password: "senha-forte-4", businessName: "Nail Gabi" });
+    await owner("POST", "/api/auth/signup", { name: "Gabi", email: "gabi@exemplo.com", password: "senha-forte-4", businessName: "Nail Gabi", acceptTerms: true });
     const cur = (await owner("GET", "/api/business")).data;
     assert.equal(cur.depositPercent, 15, "novas contas começam com sinal de 15%");
     // sem chave Pix não dá para cobrar sinal
@@ -257,7 +257,7 @@ describe("folgas, feriados, antecedência e lembretes", () => {
   let slug, service, biz;
 
   before(async () => {
-    await owner("POST", "/api/auth/signup", { name: "Dani", email: "dani@exemplo.com", password: "senha-forte-5", businessName: "Studio Dani" });
+    await owner("POST", "/api/auth/signup", { name: "Dani", email: "dani@exemplo.com", password: "senha-forte-5", businessName: "Studio Dani", acceptTerms: true });
     const cur = (await owner("GET", "/api/business")).data;
     assert.equal(cur.cancelNoticeHours, 24);
     assert.equal(cur.reminderTime, "18:00");

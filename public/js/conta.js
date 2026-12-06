@@ -9,11 +9,11 @@ function showTab(which) {
   $("tabLogin").setAttribute("aria-selected", String(!signup));
   $("fSignup").hidden = !signup;
   $("fLogin").hidden = signup;
-  (signup ? $("suBiz") : $("liEmail")).focus();
+  
 }
-$("tabSignup").addEventListener("click", () => showTab("signup"));
-$("tabLogin").addEventListener("click", () => showTab("login"));
-if (location.hash === "#entrar") showTab("login");
+$("tabSignup").addEventListener("click", () => { showTab("signup"); history.replaceState(null, "", "/cadastro"); });
+$("tabLogin").addEventListener("click", () => { showTab("login"); history.replaceState(null, "", "/entrar"); });
+if (location.pathname === "/entrar" || location.hash === "#entrar") showTab("login");
 
 async function submit(form, errEl, call) {
   const btn = form.querySelector("button[type=submit]");
@@ -32,7 +32,7 @@ $("fSignup").addEventListener("submit", (e) => {
   e.preventDefault();
   submit(e.target, $("suErr"), () =>
     api("POST", "/auth/signup", {
-      businessName: $("suBiz").value, name: $("suName").value, email: $("suEmail").value, password: $("suPass").value,
+      businessName: $("suBiz").value, name: $("suName").value, email: $("suEmail").value, password: $("suPass").value, acceptTerms: $("suTerms").checked,
     }));
 });
 

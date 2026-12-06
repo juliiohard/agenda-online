@@ -3,57 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agenda Online</title>
-<meta name="description" content="Agenda online para o seu negócio: clientes marcam horário sozinhos e você acompanha tudo num painel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/brand.css">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>{{brand.name}} · Agenda online com sinal no Pix para profissionais da beleza</title>
+<meta name="description" content="Suas clientes marcam sozinhas pelo link da bio, pagam o sinal no Pix e recebem lembrete no WhatsApp. {{plan.trialDays}} dias grátis.">
 </head>
-<body>
-<header class="top band">
-  <div class="wrap hero">
-    <div>
-      <h1>Sua agenda aberta para os clientes, 24 horas por dia</h1>
-      <p class="lead">Os clientes escolhem o serviço e um horário livre pelo seu link, sem criar conta. Você vê o dia inteiro num painel e não marca dois clientes no mesmo horário.</p>
-      <div class="preview" aria-hidden="true">
-        <div><b>09:00</b><span>Corte + barba · Rafael</span></div>
-        <div><b>10:00</b><span>Coloração · Ana Paula</span></div>
-        <div><b>11:30</b><span>Livre</span></div>
-      </div>
-    </div>
-    <div class="auth">
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tabSignup" aria-selected="true" aria-controls="fSignup">Criar conta</button>
-        <button role="tab" id="tabLogin" aria-selected="false" aria-controls="fLogin">Entrar</button>
-      </div>
-      <form id="fSignup" novalidate>
-        <div class="field"><label for="suBiz">Nome do negócio</label><input id="suBiz" required maxlength="60" placeholder="Ex.: Barbearia do Zé" autocomplete="organization"></div>
-        <div class="field"><label for="suName">Seu nome</label><input id="suName" required maxlength="60" autocomplete="name"></div>
-        <div class="field"><label for="suEmail">E-mail</label><input id="suEmail" type="email" required maxlength="120" autocomplete="email"></div>
-        <div class="field"><label for="suPass">Senha (mínimo 8 caracteres)</label><input id="suPass" type="password" required minlength="8" autocomplete="new-password"></div>
-        <button class="btn" type="submit">Criar minha agenda</button>
-        <p class="err" id="suErr" role="alert"></p>
-      </form>
-      <form id="fLogin" hidden novalidate>
-        <div class="field"><label for="liEmail">E-mail</label><input id="liEmail" type="email" required autocomplete="email"></div>
-        <div class="field"><label for="liPass">Senha</label><input id="liPass" type="password" required autocomplete="current-password"></div>
-        <button class="btn" type="submit">Entrar</button>
-        <p class="err" id="liErr" role="alert"></p>
-      </form>
-    </div>
+<body class="sales">
+<nav class="nav band"><div class="wrap"><a class="logo" href="/">{{brand.name}}</a><div><a href="/entrar">Entrar</a><a class="btn2" href="/cadastro">Testar grátis</a></div></div></nav>
+<header class="top band"><div class="wrap hero">
+  <div>
+    <p class="kicker">Para nail designers, lash designers, cabeleireiras, esteticistas e barbeiros</p>
+    <h1>Pare de perder horário com cliente que marca e não aparece</h1>
+    <p class="lead">Sua cliente escolhe o serviço e o horário pelo link da sua bio, paga o sinal no Pix e recebe lembrete no WhatsApp na véspera. Você para de responder "tem horário amanhã?" o dia inteiro.</p>
+    <div class="ctas"><a class="btn cta" href="/cadastro">Testar {{plan.trialDays}} dias grátis</a><a class="btn2" href="#como">Ver como funciona</a></div>
+    <p class="small fine">Sem cartão para testar. Depois, {{plan.price}} por mês. Cancele quando quiser.</p>
   </div>
-</header>
-<main class="band">
-  <div class="wrap features">
-    <div><h3>Link próprio para divulgar</h3><p>Cada negócio ganha um endereço, como /b/barbearia-do-ze, para pôr na bio do Instagram ou mandar no WhatsApp.</p></div>
-    <div><h3>Sem horários duplicados</h3><p>O servidor confere cada pedido antes de gravar. Dois clientes nunca ficam com o mesmo horário.</p></div>
-    <div><h3>Do seu jeito</h3><p>Você define os serviços, a duração e o preço de cada um, o horário de cada dia e a pausa do almoço.</p></div>
-    <div><h3>O cliente cancela sozinho</h3><p>Quem agenda recebe um link pessoal para ver ou cancelar, e o horário volta a ficar livre na hora.</p></div>
+  <div class="phone" aria-hidden="true">
+    <div class="ph-top"><b>Studio Bella Nails</b><span>Escolha o horário</span></div>
+    <div class="ph-svc"><span>Alongamento em gel</span><b>R$ 150</b></div>
+    <div class="ph-slots"><i>09:00</i><i class="off">10:30</i><i class="on">13:00</i><i>14:30</i><i class="off">16:00</i><i>17:30</i></div>
+    <div class="ph-pix"><b>Sinal de 15% via Pix</b><span>R$ 22,50 · copia e cola</span></div>
   </div>
+</div></header>
+
+<main>
+<section class="band" id="como"><div class="wrap">
+  <h2 class="sec">Como funciona</h2>
+  <ol class="steps">
+    <li><b>Você monta sua agenda</b><span>Cadastra serviços, preços, duração e horários. Leva uns 5 minutos.</span></li>
+    <li><b>Põe o link na bio</b><span>Seu endereço fica assim: /b/seu-studio. Manda também no WhatsApp.</span></li>
+    <li><b>A cliente marca e paga o sinal</b><span>Ela vê só os horários livres, agenda e recebe o Pix copia e cola na hora.</span></li>
+    <li><b>Você confirma e pronto</b><span>Viu o Pix cair, toca em "Sinal recebido". Na véspera, sai o lembrete.</span></li>
+  </ol>
+</div></section>
+
+<section class="band alt"><div class="wrap features">
+  <div><h3>Sinal que segura o horário</h3><p>Você define o percentual do sinal. O horário fica reservado enquanto a cliente paga e é liberado sozinho se ela não pagar no prazo.</p></div>
+  <div><h3>Pix direto para você</h3><p>O sinal cai na sua chave Pix, sem intermediário e sem taxa nossa sobre o seu dinheiro.</p></div>
+  <div><h3>Lembrete na véspera</h3><p>Lista pronta dos lembretes de amanhã com a mensagem escrita: um toque e abre o WhatsApp da cliente.</p></div>
+  <div><h3>Nada de horário duplicado</h3><p>Duas clientes nunca ficam com o mesmo horário, mesmo agendando ao mesmo tempo.</p></div>
+  <div><h3>Folgas e feriados</h3><p>Bloqueie dias de folga e importe os feriados nacionais com um clique.</p></div>
+  <div><h3>Regras de cancelamento</h3><p>Defina com quantas horas de antecedência a cliente pode cancelar pelo link dela.</p></div>
+</div></section>
+
+<section class="band" id="preco"><div class="wrap price">
+  <div>
+    <h2 class="sec">Um plano, tudo incluído</h2>
+    <p class="lead2">Sem limite de clientes ou de agendamentos. Sem fidelidade.</p>
+  </div>
+  <div class="plan">
+    <p class="pname">{{plan.name}}</p>
+    <p class="pval">{{plan.price}}<span>/mês</span></p>
+    <ul>
+      <li>Link de agendamento para a bio</li>
+      <li>Sinal via Pix com prazo automático</li>
+      <li>Lembretes da véspera prontos para enviar</li>
+      <li>Folgas, feriados e regras de cancelamento</li>
+      <li>Painel no celular e no computador</li>
+    </ul>
+    <a class="btn" href="/cadastro">Começar {{plan.trialDays}} dias grátis</a>
+    <p class="small mut">Paga por Pix, boleto ou cartão. Só começa a pagar depois do teste.</p>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap faq">
+  <h2 class="sec">Perguntas frequentes</h2>
+  <details><summary>Preciso de cartão para testar?</summary><p>Não. Você cria a conta e usa por {{plan.trialDays}} dias sem cadastrar pagamento. Se gostar, assina pelo painel.</p></details>
+  <details><summary>A cliente precisa baixar aplicativo ou criar conta?</summary><p>Não. Ela abre o seu link, escolhe e informa nome e WhatsApp. Funciona em qualquer celular.</p></details>
+  <details><summary>Como recebo o sinal?</summary><p>Na sua própria chave Pix. A página mostra o valor e o código copia e cola. Quando o dinheiro cair, você confirma no painel.</p></details>
+  <details><summary>O que acontece se eu não pagar a mensalidade?</summary><p>Você tem {{plan.graceDays}} dias de tolerância. Depois disso, a página de agendamento fica pausada, mas seus dados continuam guardados. Pagou, volta na hora.</p></details>
+  <details><summary>Posso cancelar quando quiser?</summary><p>Pode. Sem multa e sem fidelidade. O acesso continua até o fim do mês já pago.</p></details>
+  <details><summary>Serve para quem atende sozinha?</summary><p>Sim, foi pensado para a profissional que atende sozinha e cuida da própria agenda.</p></details>
+</div></section>
+
+<section class="band final"><div class="wrap">
+  <h2>Sua agenda trabalhando enquanto você atende</h2>
+  <a class="btn cta" href="/cadastro">Criar minha agenda grátis</a>
+</div></section>
 </main>
-<footer class="band"><div class="wrap">Agenda Online</div></footer>
-<script type="module" src="/js/inicio.js"></script>
+<footer class="band"><div class="wrap foot"><div><b>{{brand.name}}</b><br>Suporte: {{brand.support}}</div><div><a href="/termos">Termos de uso</a> · <a href="/privacidade">Política de privacidade</a></div></div></footer>
 </body>
 </html>

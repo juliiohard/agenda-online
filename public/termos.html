@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/brand.css">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>Termos de Uso · {{brand.name}}</title>
+</head>
+<body>
+<nav class="nav band"><div class="wrap"><a class="logo" href="/">{{brand.name}}</a><div><a href="/entrar">Entrar</a><a class="btn2" href="/cadastro">Testar grátis</a></div></div></nav>
+<main class="band legal"><div class="wrap">
+<h1>Termos de Uso</h1>
+<p class="draft">Modelo de documento. Revise com um advogado antes de lançar e preencha os campos marcados.</p>
+<p class="mut">Última atualização: {{year}}</p>
+
+<h2>1. Quem somos</h2>
+<p>O {{brand.name}} é um serviço on-line de agenda para profissionais e estabelecimentos, oferecido por {{legal.name}}, inscrito(a) sob o CPF/CNPJ {{legal.document}}, com sede em {{legal.city}} ("nós"). Contato: {{brand.supportEmail}}.</p>
+
+<h2>2. O que o serviço faz</h2>
+<p>O {{brand.name}} permite que a pessoa assinante ("você") publique uma página de agendamento, receba marcações de clientes, mostre um código Pix para cobrança de sinal, bloqueie datas e organize lembretes. O pagamento do sinal é feito diretamente da cliente para a chave Pix informada por você: nós não recebemos, guardamos nem repassamos esse dinheiro, e não respondemos por pagamentos entre você e suas clientes.</p>
+
+<h2>3. Cadastro</h2>
+<p>Para usar o serviço, você precisa ter 18 anos ou mais, informar dados verdadeiros e manter sua senha em sigilo. Você responde pelo que for feito na sua conta. Avise-nos se suspeitar de uso indevido.</p>
+
+<h2>4. Teste grátis, assinatura e pagamento</h2>
+<ul>
+<li>Contas novas têm {{plan.trialDays}} dias de teste grátis, sem cobrança.</li>
+<li>Depois do teste, o uso depende da assinatura do {{plan.name}}, no valor de {{plan.price}} por mês, cobrado de forma recorrente pela plataforma de pagamentos Asaas, por Pix, boleto ou cartão.</li>
+<li>Se a mensalidade não for paga, há {{plan.graceDays}} dias de tolerância. Depois disso, a página de agendamento fica pausada até o pagamento. Seus dados continuam guardados conforme a Política de Privacidade.</li>
+<li>Podemos alterar o preço com aviso prévio de pelo menos 30 dias, por e-mail ou no painel. A alteração vale a partir da cobrança seguinte ao aviso.</li>
+</ul>
+
+<h2>5. Cancelamento e arrependimento</h2>
+<p>Você pode cancelar a assinatura a qualquer momento pelo painel, sem multa. O acesso continua até o fim do período já pago, e não há devolução proporcional de período em uso, exceto quando a lei exigir. Na primeira contratação feita pela internet, você pode desistir em até 7 dias da primeira cobrança e receber o valor de volta, conforme o art. 49 do Código de Defesa do Consumidor.</p>
+
+<h2>6. Suas responsabilidades</h2>
+<ul>
+<li>Usar o serviço apenas para atividades lícitas.</li>
+<li>Informar às suas clientes as regras de sinal, cancelamento e reembolso que você aplica, e cumpri-las.</li>
+<li>Tratar os dados das suas clientes de acordo com a Lei Geral de Proteção de Dados (Lei 13.709/2018). Em relação a esses dados, você é a controladora e nós atuamos como operadores, seguindo suas instruções pelo uso do sistema.</li>
+<li>Não tentar acessar contas de terceiros, sobrecarregar o sistema ou copiar o serviço.</li>
+</ul>
+
+<h2>7. Disponibilidade</h2>
+<p>Trabalhamos para manter o serviço no ar o tempo todo, mas podem ocorrer interrupções para manutenção ou por falhas de terceiros (hospedagem, internet, WhatsApp, bancos). Fazemos cópias de segurança periódicas, mas recomendamos que você acompanhe sua agenda pelo painel.</p>
+
+<h2>8. Limitação de responsabilidade</h2>
+<p>Na medida permitida pela lei, não respondemos por faltas de clientes, perdas de receita, pagamentos entre você e suas clientes ou mensagens que não cheguem por falha de serviços de terceiros. Nossa responsabilidade total fica limitada ao valor pago por você nos 12 meses anteriores ao fato.</p>
+
+<h2>9. Suspensão de contas</h2>
+<p>Podemos suspender ou encerrar contas que violem estes termos ou a lei, avisando sempre que possível.</p>
+
+<h2>10. Mudanças nestes termos</h2>
+<p>Podemos atualizar estes termos. Mudanças importantes serão avisadas com antecedência por e-mail ou no painel. Continuar usando o serviço depois disso significa concordar com a nova versão.</p>
+
+<h2>11. Foro</h2>
+<p>Estes termos seguem as leis do Brasil. Fica eleito o foro da comarca do domicílio do consumidor, ou, quando a assinante for pessoa jurídica, o foro de {{legal.city}}.</p>
+</div></main>
+<footer class="band"><div class="wrap foot"><div><b>{{brand.name}}</b><br>Suporte: {{brand.support}}</div><div><a href="/termos">Termos de uso</a> · <a href="/privacidade">Política de privacidade</a></div></div></footer>
+</body>
+</html>

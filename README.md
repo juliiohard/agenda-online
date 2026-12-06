@@ -83,6 +83,32 @@ A Meta cobra por mensagem de utilidade enviada (alguns centavos por lembrete). C
 
 **Backup:** copie o arquivo do banco regularmente (por exemplo `sqlite3 agenda.db ".backup backup.db"`).
 
+## Vender como assinatura (SaaS)
+
+O sistema já vem pronto para vender um plano mensal para outros profissionais:
+
+- **Página de vendas** em `/`, criar conta em `/cadastro`, entrar em `/entrar`.
+- **Teste grátis** (`TRIAL_DAYS`) em toda conta nova. Depois do teste, a conta precisa assinar.
+- **Assinatura pelo Asaas**: no painel, a assinante informa o CPF ou CNPJ e recebe a fatura (Pix, boleto ou cartão). Quem assina durante o teste só paga a primeira mensalidade quando o teste acaba.
+- **Sem pagamento**, depois de `GRACE_DAYS` dias de tolerância, a página de agendamento fica pausada. O painel continua funcionando para ela poder pagar.
+- **Administração** em `/admin` (só para os e-mails de `ADMIN_EMAILS`): lista as contas, dá mais dias de teste, marca **cortesia** (conta grátis para sempre, por exemplo a sua) e gera link de nova senha.
+- **Esqueci minha senha** por e-mail (SMTP). Sem SMTP, o link aparece no log do servidor.
+- **Termos de Uso** (`/termos`) e **Política de Privacidade** (`/privacidade`): modelos que usam `LEGAL_*`. Os campos não preenchidos aparecem marcados. Revise com um advogado antes de lançar.
+- **Marca**: nome, cores e contatos vêm de `BRAND_*` e `SUPPORT_*`, sem mexer no código.
+
+### Configurar o Asaas
+
+1. Crie a conta em asaas.com (para testar, use o sandbox: sandbox.asaas.com).
+2. Em Integrações → Chave de API, gere a chave e coloque em `ASAAS_API_KEY`. Use `ASAAS_ENV=sandbox` ou `production`.
+3. Em Integrações → Webhooks, crie um webhook:
+   - URL: `https://SEU-DOMINIO/api/webhooks/asaas`
+   - Token de autenticação: o mesmo texto de `ASAAS_WEBHOOK_TOKEN`
+   - Eventos: cobranças (criada, atualizada, confirmada, recebida, vencida) e assinaturas (removida, inativada).
+
+### Configurar o e-mail
+
+Qualquer SMTP serve (e-mail da Hostinger, Brevo, Resend, Gmail com senha de app). Preencha `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `MAIL_FROM`.
+
 ## Estrutura
 
 ```

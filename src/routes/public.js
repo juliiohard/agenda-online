@@ -2,10 +2,13 @@ import { Router } from "express";
 import { z } from "zod";
 import { BookingError, cancelBooking, createBooking, depositEnabled, paymentInfo } from "../bookings.js";
 import { parse, publicBookingSchema } from "../schemas.js";
+import { accessState } from "../billing.js";
 import { serviceOut } from "../serialize.js";
 import { rateLimit } from "../security.js";
 import { availability, expirePending } from "../slots.js";
 import { addDays, minutesBetween, nowIn, toHHMM } from "../time.js";
+
+const UNAVAILABLE = "Agendamentos online temporariamente indisponíveis. Fale direto com o estabelecimento.";
 
 /** Rotas abertas: o cliente agenda sem precisar de conta. */
 export function publicRoutes(db) {
@@ -19,11 +22,18 @@ export function publicRoutes(db) {
     if (!req.biz) return res.status(404).json({ error: "Agenda não encontrada." });
     next();
   };
+  // Assinatura vencida: a página continua no ar, mas não aceita novos agendamentos.
+  const requireActive = (req, res, next) => {
+    if (!accessState(req.biz).active) return res.status(403).json({ error: UNAVAILABLE, unavailable: true });
+    next();
+  };
 
   r.get("/b/:slug", loadBusiness, (req, res) => {
     const b = req.biz;
-    const services = db.prepare("SELECT * FROM services WHERE business_id = ? AND active = 1 ORDER BY position, id").all(b.id);
+    const available = accessState(b).active;
+    const services = available ? db.prepare("SELECT * FROM services WHERE business_id = ? AND active = 1 ORDER BY position, id").all(b.id) : [];
     res.json({
+      available,
       slug: b.slug, name: b.name, tagline: b.tagline, phone: b.phone, timezone: b.timezone,
       bookingDays: b.booking_days, today: nowIn(b.timezone).date, policy: b.policy, cancelNoticeHours: b.cancel_notice_hours,
       reminderTime: b.reminder_enabled ? toHHMM(b.reminder_minute) : null,
@@ -32,7 +42,7 @@ export function publicRoutes(db) {
     });
   });
 
-  r.get("/b/:slug/availability", loadBusiness, (req, res) => {
+  r.get("/b/:slug/availability", loadBusiness, requireActive, (req, res) => {
     const q = parse(z.object({ serviceId: z.coerce.number().int() }), req.query, res);
     if (!q) return;
     const s = db.prepare("SELECT * FROM services WHERE id = ? AND business_id = ? AND active = 1").get(q.serviceId, req.biz.id);
@@ -41,7 +51,7 @@ export function publicRoutes(db) {
     res.json(availability(db, req.biz, s.duration, today, req.biz.booking_days));
   });
 
-  r.post("/b/:slug/bookings", bookLimit, loadBusiness, (req, res) => {
+  r.post("/b/:slug/bookings", bookLimit, loadBusiness, requireActive, (req, res) => {
     const d = parse(publicBookingSchema, req.body, res);
     if (!d) return;
     const today = nowIn(req.biz.timezone).date;

@@ -29,7 +29,7 @@ export async function dummyVerify(password) {
   return false;
 }
 
-const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
+export const sha256 = (s) => crypto.createHash("sha256").update(s).digest("hex");
 export const randomToken = (bytes = 32) => crypto.randomBytes(bytes).toString("base64url");
 
 export function createSession(db, res, userId) {
@@ -83,6 +83,18 @@ export function requireAuth(req, res, next) {
   next();
 }
 
+export function destroyAllSessions(db, userId) {
+  db.prepare("DELETE FROM sessions WHERE user_id = ?").run(userId);
+}
+
+export const isAdmin = (user) => !!user && config.adminEmails.includes(String(user.email).toLowerCase());
+
+export function requireAdmin(req, res, next) {
+  if (!isAdmin(req.user)) return res.status(404).json({ error: "Rota não encontrada." });
+  next();
+}
+
 export function purgeExpiredSessions(db) {
   db.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(Math.floor(Date.now() / 1000));
+  db.prepare("DELETE FROM password_resets WHERE expires_at <= ?").run(Math.floor(Date.now() / 1000));
 }
