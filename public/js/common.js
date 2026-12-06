@@ -15,6 +15,8 @@ export class ApiError extends Error {
 }
 
 export async function api(method, path, body) {
+  // O servidor exige JSON em todo POST (proteção contra CSRF).
+  if (method === "POST" && body === undefined) body = {};
   let res;
   try {
     res = await fetch("/api" + path, {
