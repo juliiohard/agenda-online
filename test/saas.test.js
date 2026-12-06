@@ -123,7 +123,10 @@ describe("cadastro com teste grátis", () => {
     assert.equal(me.data.billing.active, true);
     assert.equal(me.data.billing.daysLeft, 14);
     assert.equal(me.data.billing.plan.price, 49.9);
-    assert.equal(me.data.isAdmin, false);
+    assert.equal(me.data.isAdmin, true); // primeira conta do sistema = dona da plataforma
+    const outra = client();
+    await signup(outra, "segunda@exemplo.com", "Studio Segundo");
+    assert.equal((await outra("GET", "/api/auth/me")).data.isAdmin, false);
     assert.ok(db.prepare("SELECT terms_accepted_at FROM users WHERE email = ?").get("teste@exemplo.com").terms_accepted_at);
   });
 });
